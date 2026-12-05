@@ -96,6 +96,255 @@
     return DAY_LABELS[(parseISODate(iso).getDay() + 6) % 7];
   }
 
+  /* ================= NEGOCIO ================= */
+
+  const PAYMENT_METHODS = ['Efectivo', 'MercadoPago', 'Transferencia', 'Tarjeta'];
+
+  const CATEGORY_PREFIXES = {
+    Gaseosas: 'GAS',
+    Aguas: 'AGU',
+    'Jugos y energizantes': 'JUG',
+    Cervezas: 'CER',
+    Tragos: 'TRA',
+    Golosinas: 'GOL',
+    Galletitas: 'GAL',
+    Varios: 'VAR',
+  };
+
+  const isCompleted = (sale) => String(sale.estado || '').toLowerCase() !== 'anulado';
+  const number = (value) => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  };
+
+  function sumBy(list, pick) {
+    return list.reduce((total, item) => total + number(pick(item)), 0);
+  }
+
+  function percentChange(current, previous) {
+    if (!previous) return null;
+    return Math.round(((current - previous) / previous) * 100);
+  }
+
+  function summarize({ products = [], sales = [], details = [], now = new Date() }) {
+    const week = weekRange(now);
+    const completed = sales.filter(isCompleted);
+    const weekSales = completed.filter((sale) => sale.fecha >= week.start && sale.fecha <= week.end);
+    const weekTickets = weekSales.length;
+    const weeklyRevenue = sumBy(weekSales, (sale) => sale.total);
+    const weeklyMargin = sumBy(weekSales, (sale) => number(sale.total) - number(sale.costo_total));
+    const avgTicket = weekTickets ? Math.round(weeklyRevenue / weekTickets) : 0;
+
+    const todayIndex = week.days.indexOf(toISODate(now));
+    const daysElapsed = todayIndex >= 0 ? todayIndex + 1 : 7;
+    const previous = previousWeekRange(now);
+    const previousDays = previous.days.slice(0, daysElapsed);
+    const previousSales = completed.filter(
+      (sale) => sale.fecha >= previous.start && sale.fecha <= previous.end && previousDays.includes(sale.fecha)
+    );
+    const previousRevenue = sumBy(previousSales, (sale) => sale.total);
+    const previousMargin = sumBy(previousSales, (sale) => number(sale.total) - number(sale.costo_total));
+
+    const lowStock = products
+      .filter((product) => String(product.activo).toUpperCase() === 'SI')
+      .filter((product) => number(product.stock) <= number(product.stock_minimo))
+      .sort((a, b) => number(a.stock) - number(b.stock) || String(a.producto).localeCompare(String(b.producto)));
+
+    const series = week.days.map((date) => {
+      const daySales = weekSales.filter((sale) => sale.fecha === date);
+      return {
+        date,
+        label: dayLabel(date),
+        revenue: sumBy(daySales, (sale) => sale.total),
+        orders: daySales.length,
+      };
+    });
+
+    const weekTicketsSet = new Set(weekSales.map((sale) => sale.ticket));
+    const topMap = new Map();
+    details
+      .filter((detail) => weekTicketsSet.has(detail.ticket))
+      .forEach((detail) => {
+        const key = detail.codigo;
+        const current = topMap.get(key) || {
+          codigo: detail.codigo,
+          producto: detail.producto,
+          cantidad: 0,
+          total: 0,
+        };
+        current.cantidad += number(detail.cantidad);
+        current.total += number(detail.subtotal);
+        topMap.set(key, current);
+      });
+    const top5 = [...topMap.values()]
+      .sort((a, b) => b.cantidad - a.cantidad || b.total - a.total)
+      .slice(0, 5);
+
+    return {
+      kpis: {
+        avgTicket,
+        weeklyRevenue,
+        weeklyTickets: weekTickets,
+        lowStockCount: lowStock.length,
+        weeklyMargin,
+        revenueTrend: percentChange(weeklyRevenue, previousRevenue),
+        ticketsTrend: percentChange(weekTickets, previousSales.length),
+        marginTrend: percentChange(weeklyMargin, previousMargin),
+      },
+      week,
+      series,
+      top5,
+      lowStock,
+    };
+  }
+
+  function emptyMethods() {
+    const methods = {};
+    PAYMENT_METHODS.forEach((method) => {
+      methods[method] = 0;
+    });
+    return methods;
+  }
+
+  function summarizeDay({ sales = [], details = [], date }) {
+    const daySales = sales.filter((sale) => isCompleted(sale) && sale.fecha === date);
+    const byMethod = emptyMethods();
+    daySales.forEach((sale) => {
+      const method = sale.pago || 'Efectivo';
+      byMethod[method] = number(byMethod[method]) + number(sale.total);
+    });
+
+    const list = daySales.map((sale) => {
+      const items = details.filter((detail) => detail.ticket === sale.ticket);
+      return {
+        ticket: sale.ticket,
+        hora: sale.hora,
+        cliente: sale.cliente,
+        pago: sale.pago,
+        total: number(sale.total),
+        costo_total: number(sale.costo_total),
+        margen: number(sale.total) - number(sale.costo_total),
+        items,
+      };
+    });
+
+    return {
+      date,
+      total: sumBy(daySales, (sale) => sale.total),
+      margin: sumBy(daySales, (sale) => number(sale.total) - number(sale.costo_total)),
+      tickets: daySales.length,
+      byMethod,
+      list,
+    };
+  }
+
+  function cierreTotals(day, counts = {}) {
+    const efectivoEsperado = number(day.byMethod?.Efectivo);
+    const mpEsperado = number(day.byMethod?.MercadoPago);
+    const efectivoContado = number(counts.efectivoContado);
+    const mpContado = number(counts.mpContado);
+    return {
+      tickets: number(day.tickets),
+      total: number(day.total),
+      margin: number(day.margin),
+      efectivoEsperado,
+      efectivoContado,
+      efectivoDiferencia: efectivoContado - efectivoEsperado,
+      mpEsperado,
+      mpContado,
+      mpDiferencia: mpContado - mpEsperado,
+      transferencia: number(day.byMethod?.Transferencia),
+      tarjeta: number(day.byMethod?.Tarjeta),
+    };
+  }
+
+  function nextTicketNumber(last) {
+    const match = String(last || '').match(/(\d+)/);
+    const next = match ? Number(match[1]) + 1 : 1;
+    return 'TK-' + String(next).padStart(4, '0');
+  }
+
+  function categoryPrefix(category) {
+    const clean = String(category || '').trim();
+    if (CATEGORY_PREFIXES[clean]) return CATEGORY_PREFIXES[clean];
+    const ascii = clean
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '');
+    return ascii.slice(0, 3) || 'GEN';
+  }
+
+  function nextSku(products = [], category) {
+    const prefix = categoryPrefix(category);
+    let max = 0;
+    products.forEach((product) => {
+      const match = String(product.codigo || '').match(new RegExp('^' + prefix + '-(\\d+)$'));
+      if (match) max = Math.max(max, Number(match[1]));
+    });
+    return prefix + '-' + String(max + 1).padStart(3, '0');
+  }
+
+  /* ================= CARRITO ================= */
+
+  function cartAdd(items = [], product) {
+    const price = number(product?.pre_venta ?? product?.precio);
+    if (!product || String(product.activo).toUpperCase() !== 'SI' || price <= 0) {
+      return { items: [...items], error: 'NO_VENDIBLE' };
+    }
+
+    const stock = number(product.stock);
+    if (stock <= 0) return { items: [...items], error: 'SIN_STOCK' };
+
+    const existing = items.find((item) => item.codigo === product.codigo);
+    const currentQty = existing ? number(existing.cantidad) : 0;
+    if (currentQty + 1 > stock) return { items: [...items], error: 'MAX_STOCK' };
+
+    if (!existing) {
+      return {
+        items: [...items, { codigo: product.codigo, producto: product.producto, precio: price, cantidad: 1 }],
+        error: null,
+      };
+    }
+
+    return {
+      items: items.map((item) =>
+        item.codigo === product.codigo ? { ...item, cantidad: currentQty + 1 } : item
+      ),
+      error: null,
+    };
+  }
+
+  function cartSetQty(items = [], codigo, qty, stock) {
+    const nextQty = Math.floor(number(qty));
+    if (nextQty <= 0) {
+      return { items: items.filter((item) => item.codigo !== codigo), error: null };
+    }
+
+    const limit = number(stock);
+    const finalQty = limit > 0 && nextQty > limit ? limit : nextQty;
+    return {
+      items: items.map((item) => (item.codigo === codigo ? { ...item, cantidad: finalQty } : item)),
+      error: finalQty !== nextQty ? 'MAX_STOCK' : null,
+    };
+  }
+
+  function cartTotals(items = []) {
+    return {
+      subtotal: sumBy(items, (item) => number(item.precio) * number(item.cantidad)),
+      count: sumBy(items, (item) => item.cantidad),
+    };
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   return {
     parsePriceEs,
     formatMoney,
@@ -106,6 +355,18 @@
     weekRange,
     previousWeekRange,
     dayLabel,
+    summarize,
+    summarizeDay,
+    cierreTotals,
+    nextTicketNumber,
+    nextSku,
+    categoryPrefix,
+    cartAdd,
+    cartSetQty,
+    cartTotals,
+    escapeHtml,
     DAY_LABELS,
+    PAYMENT_METHODS,
+    CATEGORY_PREFIXES,
   };
 });
