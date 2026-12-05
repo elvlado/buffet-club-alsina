@@ -1,0 +1,10 @@
+{
+  "name": "buffet-club-alsina",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CRM de mostrador para el Buffet Club Alsina",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "UNLICENSED"
+}
