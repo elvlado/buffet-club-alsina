@@ -4,7 +4,7 @@
 
 - Abrí la app (link de la notebook).
 - Usuario: `admin`
-- Contraseña: `buffet2026`
+- Contraseña: la que te pasó el dueño de la planilla. Podés cambiarla con el botón **Clave**.
 
 ## Cargar una venta
 

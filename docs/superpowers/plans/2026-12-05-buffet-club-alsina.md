@@ -15,7 +15,7 @@
 - ARS, `es-AR`, zona `America/Argentina/Buenos_Aires`, semana lunes–domingo.
 - Sin framework, sin bundler, sin dependencias npm de runtime.
 - El repo es público: nunca commitear costos reales, contraseñas ni datos del negocio.
-- Credenciales: hash SHA-256 + sal en Script Properties. Contraseña inicial `buffet2026`.
+- Credenciales: hash SHA-256 + sal en Script Properties. Contraseña inicial generada en `setup()` (mostrada en el registro).
 - Login `admin`; token de sesión de 12 h; bloqueo 5 min tras 5 intentos.
 - Toda escritura valida stock y precios en el servidor y usa `LockService`.
 - La hoja original no se modifica.
@@ -69,7 +69,7 @@
 - Mock automático si `apiUrl` está vacío o `?demo=1`.
 
 - [ ] Layout: login a pantalla completa y app con sidebar/topbar.
-- [ ] Login mock `admin`/`buffet2026`, sesión en `localStorage`, Salir.
+- [ ] Login mock `admin`/demo, sesión en `localStorage`, Salir.
 - [ ] Navegación entre 5 vistas vacías con placeholders.
 - [ ] Franja "Modo demostración" cuando corresponde.
 - [ ] Verificar en navegador local.

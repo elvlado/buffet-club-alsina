@@ -31,7 +31,7 @@
     token = data.token;
     localStorage.setItem(
       SESSION_KEY,
-      JSON.stringify({ token: data.token, user: data.user, exp: Date.now() + 12 * 3600 * 1000 })
+      JSON.stringify({ token: data.token, user: data.user, exp: Date.now() + 6 * 3600 * 1000 })
     );
   }
 
@@ -96,6 +96,9 @@
       case 'void_gasto':
         data = mock.voidGasto(token, payload.id);
         break;
+      case 'change_password':
+        data = mock.changePassword(token, payload);
+        break;
       default:
         data = { ok: false, error: 'Acción no soportada: ' + action };
     }
@@ -150,6 +153,9 @@
     },
     voidGasto(id) {
       return request('void_gasto', { id });
+    },
+    changePassword(payload) {
+      return request('change_password', payload);
     },
   };
 });

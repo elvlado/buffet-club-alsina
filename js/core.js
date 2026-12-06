@@ -382,6 +382,14 @@
       .replace(/'/g, '&#39;');
   }
 
+  // Prepara una celda CSV evitando inyección de fórmulas (=, +, -, @) en Excel/Sheets.
+  function csvCell(value) {
+    let text = String(value ?? '');
+    const isPlainNumber = text !== '' && /^-?\d+(\.\d+)?$/.test(text);
+    if (!isPlainNumber && /^[=+\-@\t\r]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+
   return {
     parsePriceEs,
     formatMoney,
@@ -402,6 +410,7 @@
     cartSetQty,
     cartTotals,
     escapeHtml,
+    csvCell,
     DAY_LABELS,
     PAYMENT_METHODS,
     CATEGORY_PREFIXES,

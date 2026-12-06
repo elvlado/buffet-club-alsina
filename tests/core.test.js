@@ -43,3 +43,14 @@ test('previousWeekRange es el lunes a domingo anterior', () => {
   assert.equal(range.start, '2026-11-23');
   assert.equal(range.end, '2026-11-29');
 });
+
+test('csvCell neutraliza fórmulas y respeta números negativos', () => {
+  assert.equal(core.csvCell('hola'), '"hola"');
+  assert.equal(core.csvCell('con "comillas"'), '"con ""comillas"""');
+  assert.equal(core.csvCell('=SUM(A1:A9)'), "\"'=SUM(A1:A9)\"");
+  assert.equal(core.csvCell('+54 9 11'), "\"'+54 9 11\"");
+  assert.equal(core.csvCell('@user'), "\"'@user\"");
+  assert.equal(core.csvCell('-500'), '"-500"');
+  assert.equal(core.csvCell(-500), '"-500"');
+  assert.equal(core.csvCell(null), '""');
+});

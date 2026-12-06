@@ -3,11 +3,11 @@
  * Pegar este archivo en Extensiones > Apps Script de la planilla.
  *
  * 1) Ejecutar setup() una vez (autorizar permisos).
- * 2) Opcional: ejecutar setPassword('buffet2026') si querés cambiarla.
- * 3) Implementar > Nueva implementación > Aplicación web:
+ *    La contraseña inicial se genera sola y se muestra en el registro de ejecución.
+ * 2) Implementar > Nueva implementación > Aplicación web:
  *    - Ejecutar como: Yo
  *    - Quién tiene acceso: Cualquier persona
- * 4) Copiar la URL /exec y pegarla en js/config.js (apiUrl).
+ * 3) Copiar la URL /exec y pegarla en js/config.js (apiUrl).
  */
 
 const TZ = 'America/Argentina/Buenos_Aires';
@@ -19,7 +19,7 @@ const SHEETS = {
   gastos: 'Gastos',
   config: 'Config',
 };
-const SESSION_HOURS = 12;
+const SESSION_HOURS = 6;
 const LOCK_MS = 25000;
 
 function doGet() {
@@ -45,6 +45,7 @@ function doPost(e) {
       case 'cierre': return jsonOut(saveCierre_(payload, session));
       case 'gasto': return jsonOut(createGasto_(payload, session));
       case 'void_gasto': return jsonOut(voidGasto_(payload, session));
+      case 'change_password': return jsonOut(changePassword_(payload, session));
       default: return jsonOut({ ok: false, error: 'Acción no soportada: ' + action });
     }
   } catch (err) {
@@ -72,7 +73,7 @@ function friendlyError_(message) {
 
 function setup() {
   const ss = SpreadsheetApp.getActive();
-  ensureConfig_(ss);
+  const initialPassword = ensureConfig_(ss);
   ensureSheet_(ss, SHEETS.products, ['Codigo','Producto','Categoria','Pre_compra','Pre_venta','Stock','Stock_minimo','Activo']);
   ensureSheet_(ss, SHEETS.sales, ['ticket','fecha','hora','cliente','pago','total','costo_total','estado','anulado_en','usuario']);
   ensureSheet_(ss, SHEETS.details, ['ticket','codigo','producto','cantidad','precio_unitario','costo_unitario','subtotal']);
@@ -80,7 +81,8 @@ function setup() {
   ensureSheet_(ss, SHEETS.gastos, ['id','fecha','hora_carga','categoria','descripcion','medio_pago','monto','comprobante','observaciones','afecta_caja','usuario','estado','anulado_en']);
   migrateProducts_(ss);
   SpreadsheetApp.flush();
-  return 'OK. Pestañas creadas y productos migrados.';
+  return 'OK. Pestañas creadas y productos migrados.' +
+    (initialPassword ? ' Contraseña inicial generada: ' + initialPassword + ' (anotala y cambiala desde la app).' : '');
 }
 
 function ensureSheet_(ss, name, headers) {
@@ -100,13 +102,24 @@ function ensureSheet_(ss, name, headers) {
 }
 
 function ensureConfig_(ss) {
-  const sh = ensureSheet_(ss, SHEETS.config, ['clave','valor']);
+  ensureSheet_(ss, SHEETS.config, ['clave','valor']);
   const props = PropertiesService.getScriptProperties();
+  let generated = '';
   if (!props.getProperty('password_hash')) {
-    setPassword_('buffet2026');
+    generated = randomPassword_();
+    setPassword_(generated);
   }
   // marca de setup
   props.setProperty('setup_at', new Date().toISOString());
+  return generated;
+}
+
+function randomPassword_() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid(), Utilities.Charset.UTF_8);
+  let out = '';
+  for (let i = 0; i < 14; i++) out += alphabet[Math.abs(bytes[i]) % alphabet.length];
+  return out;
 }
 
 function setPassword(password) {
@@ -165,6 +178,21 @@ function login_(payload) {
   const exp = Date.now() + SESSION_HOURS * 60 * 60 * 1000;
   CacheService.getScriptCache().put('sess_' + token, JSON.stringify({ user: user, exp: exp }), SESSION_HOURS * 60 * 60);
   return { ok: true, token: token, user: user, exp: exp };
+}
+
+function changePassword_(payload, session) {
+  const current = String(payload.current || '');
+  const next = String(payload.next || '');
+  if (!next || next.length < 8) return { ok: false, error: 'La nueva contraseña debe tener al menos 8 caracteres.' };
+  if (next === current) return { ok: false, error: 'La nueva contraseña debe ser distinta de la actual.' };
+  const props = PropertiesService.getScriptProperties();
+  const salt = props.getProperty('password_salt') || '';
+  const expected = props.getProperty('password_hash') || '';
+  const actual = sha256_(salt + '::' + current);
+  if (!expected || actual !== expected) return { ok: false, error: 'La contraseña actual no es correcta.' };
+  setPassword_(next);
+  props.setProperty('password_changed_at', new Date().toISOString());
+  return { ok: true, user: (session && session.user) || 'admin' };
 }
 
 function requireSession_(token) {
@@ -415,7 +443,7 @@ function migrateProducts_(ss) {
 
   // buscar hoja origen: la primera que no sea del sistema
   var system = {};
-  system[SHEETS.products]=1; system[SHEETS.sales]=1; system[SHEETS.details]=1; system[SHEETS.cierres]=1; system[SHEETS.config]=1;
+  system[SHEETS.products]=1; system[SHEETS.sales]=1; system[SHEETS.details]=1; system[SHEETS.cierres]=1; system[SHEETS.gastos]=1; system[SHEETS.config]=1;
   var source = null;
   ss.getSheets().forEach(function (sh) {
     if (!source && !system[sh.getName()]) source = sh;

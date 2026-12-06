@@ -87,6 +87,26 @@
     showLogin('');
   }
 
+  async function handleChangePassword() {
+    const current = $('cpCurrent').value;
+    const next = $('cpNew').value;
+    const repeat = $('cpRepeat').value;
+    if (next.length < 8) { toast('La nueva contraseña debe tener al menos 8 caracteres.', 'error'); return; }
+    if (next !== repeat) { toast('Las contraseñas nuevas no coinciden.', 'error'); return; }
+    const btn = $('savePassBtn');
+    btn.disabled = true;
+    try {
+      await Api.changePassword({ current, next });
+      closeModal('changePassModal');
+      ['cpCurrent', 'cpNew', 'cpRepeat'].forEach((id) => { $(id).value = ''; });
+      toast('Contraseña actualizada.');
+    } catch (err) {
+      toast(err.message || 'No se pudo cambiar la contraseña.', 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   /* ================= DATA ================= */
   async function refresh(statusMsg) {
     try {
@@ -576,9 +596,10 @@
         ${status}
         <div class="foot">Documento interno de control — ${C.escapeHtml(business)}</div>
       </div>
-      <script>window.onload=function(){window.print();};<\/script>
       </body></html>`);
     win.document.close();
+    win.focus();
+    win.print();
   }
 
   async function voidTicket(ticket) {
@@ -766,7 +787,7 @@
   }
   /* ================= EXPORT / MODALS / EVENTS ================= */
   function downloadCSV(filename, rows) {
-    const csv = rows.map((r) => r.map((v) => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+    const csv = rows.map((r) => r.map(C.csvCell).join(',')).join('\n');
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -800,6 +821,12 @@
   function bindEvents() {
     $('loginForm').addEventListener('submit', handleLogin);
     $('logoutBtn').addEventListener('click', handleLogout);
+    $('changePassBtn').addEventListener('click', () => {
+      ['cpCurrent', 'cpNew', 'cpRepeat'].forEach((id) => { $(id).value = ''; });
+      openModal('changePassModal');
+      $('cpCurrent').focus();
+    });
+    $('savePassBtn').addEventListener('click', handleChangePassword);
     $('quickOrderBtn').addEventListener('click', () => switchView('pedidos'));
 
     $$('#sidebarNav .nav-item').forEach((item) => item.addEventListener('click', () => switchView(item.dataset.view)));

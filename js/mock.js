@@ -335,5 +335,16 @@
     return { ok: true, id };
   }
 
-  return { login, logout, session, bootstrap, createSale, voidSale, adjustStock, createProduct, saveCierre, createGasto, voidGasto, reset };
+  function changePassword(token, payload) {
+    requireSession(token);
+    const current = String(payload.current || '');
+    const next = String(payload.next || '');
+    if (next.length < 8) return { ok: false, error: 'La nueva contraseña debe tener al menos 8 caracteres.' };
+    if (next === current) return { ok: false, error: 'La nueva contraseña debe ser distinta de la actual.' };
+    if (USERS.admin !== current) return { ok: false, error: 'La contraseña actual no es correcta.' };
+    USERS.admin = next;
+    return { ok: true, user: 'admin' };
+  }
+
+  return { login, logout, session, bootstrap, createSale, voidSale, adjustStock, createProduct, saveCierre, createGasto, voidGasto, changePassword, reset };
 });

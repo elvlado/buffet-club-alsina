@@ -46,9 +46,7 @@ window.APP_CONFIG = {
 - `docs/USO.md` — guía para el buffet
 - `tests/` — tests (`node --test`)
 
-## Credenciales por defecto
+## Acceso
 
 - Usuario: `admin`
-- Contraseña: `buffet2026`
-
-Se recomienda cambiar la contraseña desde Apps Script (`setPassword`).
+- La contraseña inicial la genera `setup()` y aparece en el registro de ejecución. **Cambiala** desde la app con el botón **Clave**.

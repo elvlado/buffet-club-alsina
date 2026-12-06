@@ -129,7 +129,7 @@ El costo se congela en la venta para que el margen histórico no cambie si despu
 
 ### Login
 
-- Usuario `admin`, contraseña `buffet2026` (configurable con `setPassword`).
+- Usuario `admin`, contraseña configurable (generada en setup / cambiable desde la app).
 - El backend valida contra el hash y devuelve un token de sesión de 12 horas.
 - El token se guarda en `localStorage`; el botón Salir lo borra.
 - Tras 5 intentos fallidos, se bloquea el login 5 minutos.
