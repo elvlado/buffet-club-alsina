@@ -16,6 +16,7 @@ const SHEETS = {
   sales: 'Ventas',
   details: 'DetalleVentas',
   cierres: 'Cierres',
+  gastos: 'Gastos',
   config: 'Config',
 };
 const SESSION_HOURS = 12;
@@ -42,6 +43,8 @@ function doPost(e) {
       case 'stock': return jsonOut(adjustStock_(payload, session));
       case 'product': return jsonOut(createProduct_(payload, session));
       case 'cierre': return jsonOut(saveCierre_(payload, session));
+      case 'gasto': return jsonOut(createGasto_(payload, session));
+      case 'void_gasto': return jsonOut(voidGasto_(payload, session));
       default: return jsonOut({ ok: false, error: 'Acción no soportada: ' + action });
     }
   } catch (err) {
@@ -74,6 +77,7 @@ function setup() {
   ensureSheet_(ss, SHEETS.sales, ['ticket','fecha','hora','cliente','pago','total','costo_total','estado','anulado_en','usuario']);
   ensureSheet_(ss, SHEETS.details, ['ticket','codigo','producto','cantidad','precio_unitario','costo_unitario','subtotal']);
   ensureSheet_(ss, SHEETS.cierres, ['id','fecha','hora','usuario','tickets','total','margen','efectivo_esperado','efectivo_contado','efectivo_diferencia','mp_esperado','mp_contado','mp_diferencia','transferencia','tarjeta','observaciones']);
+  ensureSheet_(ss, SHEETS.gastos, ['id','fecha','hora_carga','categoria','descripcion','medio_pago','monto','comprobante','observaciones','afecta_caja','usuario','estado','anulado_en']);
   migrateProducts_(ss);
   SpreadsheetApp.flush();
   return 'OK. Pestañas creadas y productos migrados.';
@@ -242,12 +246,32 @@ function salesHeaders_() { return ['ticket','fecha','hora','cliente','pago','tot
 function detailHeaders_() { return ['ticket','codigo','producto','cantidad','precio_unitario','costo_unitario','subtotal']; }
 function cierreHeaders_() { return ['id','fecha','hora','usuario','tickets','total','margen','efectivo_esperado','efectivo_contado','efectivo_diferencia','mp_esperado','mp_contado','mp_diferencia','transferencia','tarjeta','observaciones']; }
 
+function gastoHeaders_() { return ['id','fecha','hora_carga','categoria','descripcion','medio_pago','monto','comprobante','observaciones','afecta_caja','usuario','estado','anulado_en']; }
+function normalizeGasto_(row) {
+  return {
+    id: String(row.id || '').trim(),
+    fecha: normalizeDate_(row.fecha),
+    hora_carga: normalizeTime_(row.hora_carga),
+    categoria: String(row.categoria || 'Otros').trim(),
+    descripcion: String(row.descripcion || '').trim(),
+    medio_pago: String(row.medio_pago || 'Efectivo').trim(),
+    monto: asNumber_(row.monto),
+    comprobante: String(row.comprobante || '').trim(),
+    observaciones: String(row.observaciones || '').trim(),
+    afecta_caja: String(row.afecta_caja || 'SI').trim().toUpperCase() === 'NO' ? 'NO' : 'SI',
+    usuario: String(row.usuario || '').trim(),
+    estado: String(row.estado || 'Activo').trim(),
+    anulado_en: String(row.anulado_en || '').trim(),
+  };
+}
+
 function bootstrap_() {
   const products = rows_(SHEETS.products).rows.map(normalizeProduct_).filter(function (p) { return p.codigo && p.producto; });
   const sales = rows_(SHEETS.sales).rows.map(normalizeSale_).filter(function (s) { return s.ticket; });
   const details = rows_(SHEETS.details).rows.map(normalizeDetail_).filter(function (d) { return d.ticket; });
   const cierres = rows_(SHEETS.cierres).rows.map(normalizeCierre_).filter(function (c) { return c.fecha; });
-  return { ok: true, products: products, sales: sales, details: details, cierres: cierres, serverTime: nowParts_() };
+  const gastos = rows_(SHEETS.gastos).rows.map(normalizeGasto_).filter(function (g) { return g.id || g.fecha; });
+  return { ok: true, products: products, sales: sales, details: details, cierres: cierres, gastos: gastos, serverTime: nowParts_() };
 }
 
 function normalizeSale_(row) {
@@ -667,13 +691,60 @@ function saveCierre_(payload, session) {
 
 /* ================= UTILIDAD MANUAL ================= */
 function limpiarDatosDePrueba() {
-  // Borra filas (no encabezados) de Ventas, DetalleVentas y Cierres.
+  // Borra filas (no encabezados) de Ventas, DetalleVentas, Cierres y Gastos.
   // NO toca Productos.
-  ['Ventas','DetalleVentas','Cierres'].forEach(function(name) {
+  ['Ventas','DetalleVentas','Cierres','Gastos'].forEach(function(name) {
     var sh = ss_().getSheetByName(name);
     if (!sh) return;
     var last = sh.getLastRow();
     if (last > 1) sh.getRange(2, 1, last - 1, sh.getLastColumn()).clearContent();
   });
-  return 'Listo. Se limpiaron ventas, detalles y cierres.';
+  return 'Listo. Se limpiaron ventas, detalles, cierres y gastos.';
+}
+
+function createGasto_(payload, session) {
+  return withLock_(function () {
+    var monto = asNumber_(payload.monto);
+    if (!(monto > 0)) return { ok:false, error:'El monto del gasto debe ser mayor a 0.' };
+    var stamp = nowParts_();
+    var gasto = {
+      id: 'GAS-' + Utilities.getUuid().slice(0, 8),
+      fecha: String(payload.fecha || stamp.fecha),
+      hora_carga: stamp.hora,
+      categoria: String(payload.categoria || 'Otros').trim() || 'Otros',
+      descripcion: String(payload.descripcion || '').trim(),
+      medio_pago: String(payload.medio_pago || 'Efectivo').trim() || 'Efectivo',
+      monto: monto,
+      comprobante: String(payload.comprobante || '').trim(),
+      observaciones: String(payload.observaciones || '').trim(),
+      afecta_caja: String(payload.afecta_caja || 'SI').toUpperCase() === 'NO' ? 'NO' : 'SI',
+      usuario: session.user || 'admin',
+      estado: 'Activo',
+      anulado_en: ''
+    };
+    appendRow_(SHEETS.gastos, gasto, gastoHeaders_());
+    return { ok:true, gasto: normalizeGasto_(gasto) };
+  });
+}
+
+function voidGasto_(payload, session) {
+  return withLock_(function () {
+    var id = String(payload.id || '').trim();
+    if (!id) return { ok:false, error:'Falta el id del gasto.' };
+    var sh = sheet_(SHEETS.gastos);
+    var values = sh.getDataRange().getValues();
+    var headers = values[0].map(String);
+    var c = {}; headers.forEach(function(h,i){ c[h]=i; });
+    for (var i = 1; i < values.length; i++) {
+      if (String(values[i][c['id']] || '').trim() === id) {
+        var estado = String(values[i][c['estado']] || '').trim();
+        if (estado === 'Anulado') return { ok:false, error:'El gasto ya estaba anulado.' };
+        var stamp = nowParts_();
+        sh.getRange(i + 1, c['estado'] + 1).setValue('Anulado');
+        sh.getRange(i + 1, c['anulado_en'] + 1).setValue(stamp.fecha + ' ' + stamp.hora);
+        return { ok:true, id: id };
+      }
+    }
+    return { ok:false, error:'Gasto no encontrado.' };
+  });
 }

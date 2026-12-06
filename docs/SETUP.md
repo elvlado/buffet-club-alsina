@@ -36,7 +36,7 @@ La planilla sigue siendo privada. El "puente" (Apps Script) corre con tu cuenta.
 4. Esperá a que termine ("Ejecución finalizada").
 
 Qué hizo `setup()`:
-- creó las pestañas `Productos`, `Ventas`, `DetalleVentas`, `Cierres` y `Config` (si no existían);
+- creó las pestañas `Productos`, `Ventas`, `DetalleVentas`, `Cierres`, `Gastos` y `Config` (si no existían);
 - migró los productos de tu hoja original a `Productos`, con SKU, categoría, stock inicial 50 y stock mínimo 10;
 - configuró la contraseña inicial (`buffet2026`).
 

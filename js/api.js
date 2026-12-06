@@ -90,6 +90,12 @@
       case 'cierre':
         data = mock.saveCierre(token, payload);
         break;
+      case 'gasto':
+        data = mock.createGasto(token, payload);
+        break;
+      case 'void_gasto':
+        data = mock.voidGasto(token, payload.id);
+        break;
       default:
         data = { ok: false, error: 'Acción no soportada: ' + action };
     }
@@ -138,6 +144,12 @@
     },
     saveCierre(payload) {
       return request('cierre', payload);
+    },
+    createGasto(payload) {
+      return request('gasto', payload);
+    },
+    voidGasto(id) {
+      return request('void_gasto', { id });
     },
   };
 });

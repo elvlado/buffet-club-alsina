@@ -33,13 +33,23 @@ En **Tickets → Ver → Anular ticket**. Esto devuelve el stock y lo saca de la
 
 En **Tickets → Ver → Descargar PDF**. Se abre el comprobante y podés guardarlo como PDF (o imprimirlo) desde el navegador. El PDF no muestra costos ni margen.
 
+## Gastos
+
+1. Ir a **Gastos**.
+2. **+ Nuevo gasto**.
+3. Cargar fecha, categoría, descripción, monto, medio de pago y comprobante/nota.
+4. Elegir si **afecta caja** (sale del día) o **a cuenta / no afecta caja** (solo registro).
+5. Guardar.
+
+Los gastos se pueden ver/editar también en la pestaña `Gastos` de la planilla.
+
 ## Cierre de caja
 
 1. Ir a **Caja**.
 2. Elegir la fecha (por defecto hoy).
 3. Filtrar por medio de pago si querés ver solo Efectivo o MercadoPago.
 4. Cargar **efectivo contado** y/o **MercadoPago informado**.
-5. Revisar la diferencia.
+5. Revisar la diferencia. El efectivo esperado descuenta los gastos en efectivo que afectan caja.
 6. **Guardar cierre del día**.
 
 El cierre queda guardado en el historial y también en la planilla.

@@ -4,7 +4,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MockStore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (Core) {
-  const STORAGE_KEY = 'buffet_demo_state_v2';
+  const STORAGE_KEY = 'buffet_demo_state_v3';
   const SESSION_KEY = 'buffet_demo_session';
   const USERS = { admin: 'buffet2026' };
 
@@ -87,13 +87,18 @@
       const p = products.find((x) => x.codigo === d.codigo);
       if (p) p.stock = Math.max(0, Number(p.stock) - Number(d.cantidad));
     });
-    return { products, sales, details, cierres: [] };
+    return { products, sales, details, cierres, gastos: [] };
   }
 
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.gastos)) parsed.gastos = [];
+        if (!Array.isArray(parsed.cierres)) parsed.cierres = [];
+        return parsed;
+      }
     } catch (_) {}
     const fresh = seed();
     save(fresh);
@@ -153,7 +158,7 @@
   function bootstrap(token) {
     requireSession(token);
     const state = load();
-    return { ok: true, products: state.products, sales: state.sales, details: state.details, cierres: state.cierres };
+    return { ok: true, products: state.products, sales: state.sales, details: state.details, cierres: state.cierres, gastos: state.gastos || [] };
   }
 
   function createSale(token, payload) {
@@ -290,5 +295,45 @@
     return { ok: true, cierre };
   }
 
-  return { login, logout, session, bootstrap, createSale, voidSale, adjustStock, createProduct, saveCierre, reset };
+  function createGasto(token, payload) {
+    requireSession(token);
+    const state = load();
+    const monto = Number(payload.monto || 0);
+    if (!(monto > 0)) return { ok: false, error: 'El monto del gasto debe ser mayor a 0.' };
+    const stamp = now();
+    const gasto = {
+      id: 'GAS-' + Date.now(),
+      fecha: String(payload.fecha || stamp.fecha),
+      hora_carga: stamp.hora,
+      categoria: String(payload.categoria || 'Otros').trim() || 'Otros',
+      descripcion: String(payload.descripcion || '').trim(),
+      medio_pago: String(payload.medio_pago || 'Efectivo').trim() || 'Efectivo',
+      monto,
+      comprobante: String(payload.comprobante || '').trim(),
+      observaciones: String(payload.observaciones || '').trim(),
+      afecta_caja: payload.afecta_caja === 'NO' ? 'NO' : 'SI',
+      usuario: session()?.user || 'admin',
+      estado: 'Activo',
+      anulado_en: '',
+    };
+    state.gastos = state.gastos || [];
+    state.gastos.unshift(gasto);
+    save(state);
+    return { ok: true, gasto };
+  }
+
+  function voidGasto(token, id) {
+    requireSession(token);
+    const state = load();
+    const gasto = (state.gastos || []).find((g) => g.id === id);
+    if (!gasto) return { ok: false, error: 'Gasto no encontrado.' };
+    if (gasto.estado === 'Anulado') return { ok: false, error: 'El gasto ya estaba anulado.' };
+    const stamp = now();
+    gasto.estado = 'Anulado';
+    gasto.anulado_en = stamp.fecha + ' ' + stamp.hora;
+    save(state);
+    return { ok: true, id };
+  }
+
+  return { login, logout, session, bootstrap, createSale, voidSale, adjustStock, createProduct, saveCierre, createGasto, voidGasto, reset };
 });

@@ -9,6 +9,7 @@
     sales: [],
     details: [],
     cierres: [],
+    gastos: [],
     cart: [],
     view: 'resumen',
     search: '',
@@ -16,6 +17,8 @@
     ticketsPayment: 'ALL',
     cajaDate: C.toISODate(new Date()),
     cajaMethod: 'ALL',
+    gastoDate: C.toISODate(new Date()),
+    gastoCategoria: 'ALL',
     selectedTicket: null,
     loading: false,
   };
@@ -93,6 +96,7 @@
       state.sales = Array.isArray(data.sales) ? data.sales : [];
       state.details = Array.isArray(data.details) ? data.details : [];
       state.cierres = Array.isArray(data.cierres) ? data.cierres : [];
+      state.gastos = Array.isArray(data.gastos) ? data.gastos : [];
       renderAll();
       const stamp = new Date();
       setSync('Actualizado ' + stamp.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }), false);
@@ -138,6 +142,7 @@
     renderCart();
     renderStockTable();
     renderTicketsTable();
+    renderGastos();
     renderCaja();
   }
 
@@ -149,7 +154,7 @@
   }
 
   function renderKPIs() {
-    const summary = C.summarize({ products: state.products, sales: state.sales, details: state.details, now: new Date() });
+    const summary = C.summarize({ products: state.products, sales: state.sales, details: state.details, gastos: state.gastos, now: new Date() });
     state._summary = summary;
     $('kpiAvgTicket').textContent = C.formatMoney(summary.kpis.avgTicket);
     $('kpiAvgTicketMeta').innerHTML = summary.kpis.weeklyTickets ? `${summary.kpis.weeklyTickets} tickets esta semana` : 'Sin ventas esta semana';
@@ -158,7 +163,9 @@
     $('kpiTotalTickets').textContent = String(summary.kpis.weeklyTickets);
     $('kpiTotalTicketsMeta').innerHTML = trendHtml(summary.kpis.ticketsTrend, 'vs. semana anterior');
     $('kpiWeeklyMargin').textContent = C.formatMoney(summary.kpis.weeklyMargin);
-    $('kpiWeeklyMarginMeta').innerHTML = trendHtml(summary.kpis.marginTrend, 'margen vs. semana anterior');
+    const net = C.formatMoney(summary.kpis.weeklyNet || 0);
+    const gastos = C.formatMoney(summary.kpis.weeklyGastosCaja || 0);
+    $('kpiWeeklyMarginMeta').innerHTML = `${trendHtml(summary.kpis.marginTrend, 'vs. sem. ant.')} <span style="color:var(--text-muted)">· Neto: ${net} (gastos caja ${gastos})</span>`;
     $('navLowStockBadge').textContent = String(summary.kpis.lowStockCount);
   }
 
@@ -584,9 +591,83 @@
       toast(err.message || 'No se pudo anular el ticket.', 'error');
     }
   }
+  /* ================= GASTOS ================= */
+  function renderGastos() {
+    const date = state.gastoDate;
+    const cat = state.gastoCategoria;
+    const list = state.gastos.filter((g) => String(g.fecha) === String(date));
+    const visible = cat === 'ALL' ? list : list.filter((g) => g.categoria === cat);
+    const active = list.filter((g) => String(g.estado || 'Activo') !== 'Anulado');
+    const total = active.reduce((s, g) => s + Number(g.monto || 0), 0);
+    const afecta = active.filter((g) => String(g.afecta_caja || 'SI').toUpperCase() === 'SI').reduce((s, g) => s + Number(g.monto || 0), 0);
+    const noAfecta = total - afecta;
+    $('gastoDayTotal').textContent = C.formatMoney(total);
+    $('gastoDayCount').textContent = active.length + (active.length === 1 ? ' registro' : ' registros');
+    $('gastoDayCaja').textContent = C.formatMoney(afecta);
+    $('gastoDayNoCaja').textContent = C.formatMoney(noAfecta);
+
+    const el = $('gastosTableBody');
+    if (!visible.length) {
+      el.innerHTML = '<tr><td colspan="9" class="empty-state">No hay gastos para este filtro.</td></tr>';
+      return;
+    }
+    el.innerHTML = visible.map((g) => {
+      const anulado = String(g.estado) === 'Anulado';
+      const afectaCaja = String(g.afecta_caja || 'SI').toUpperCase() === 'SI';
+      return `
+        <tr class="${anulado ? 'row-muted' : ''}">
+          <td>${C.escapeHtml(g.fecha || '')}</td>
+          <td>${C.escapeHtml(g.categoria || '')}</td>
+          <td style="font-weight:500;">${C.escapeHtml(g.descripcion || '-')}</td>
+          <td>${C.escapeHtml(g.medio_pago || '')}</td>
+          <td style="font-weight:700;">${C.formatMoney(g.monto)}</td>
+          <td>${afectaCaja ? '<span class="badge badge-amber">Afecta caja</span>' : '<span class="badge badge-gray">A cuenta</span>'}</td>
+          <td style="color:var(--text-secondary);">${C.escapeHtml(g.comprobante || '')}${g.observaciones ? '<div style="font-size:11px;color:var(--text-muted);">' + C.escapeHtml(g.observaciones) + '</div>' : ''}</td>
+          <td>${anulado ? '<span class="badge badge-red">Anulado</span>' : '<span class="badge badge-green">Activo</span>'}</td>
+          <td>${anulado ? '' : `<button class="btn btn-sm" data-void-gasto="${C.escapeHtml(g.id)}">Anular</button>`}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  async function saveGasto() {
+    const payload = {
+      fecha: $('gFecha').value || C.toISODate(new Date()),
+      categoria: $('gCategoria').value,
+      descripcion: $('gDescripcion').value.trim(),
+      monto: Number($('gMonto').value || 0),
+      medio_pago: $('gMedio').value,
+      comprobante: $('gComprobante').value.trim(),
+      observaciones: $('gNota').value.trim(),
+      afecta_caja: $('gAfectaCaja').value,
+    };
+    if (!(payload.monto > 0)) { toast('Ingresá un monto mayor a 0.', 'error'); return; }
+    $('saveGastoBtn').disabled = true;
+    try {
+      await Api.createGasto(payload);
+      closeModal('newGastoModal');
+      ['gDescripcion','gMonto','gComprobante','gNota'].forEach((id) => ($(id).value = ''));
+      $('gAfectaCaja').value = 'SI';
+      await refresh('Gasto registrado.');
+    } catch (err) {
+      toast(err.message || 'No se pudo guardar el gasto.', 'error');
+    } finally {
+      $('saveGastoBtn').disabled = false;
+    }
+  }
+
+  async function voidGasto(id) {
+    if (!confirm('¿Anular este gasto?')) return;
+    try {
+      await Api.voidGasto(id);
+      await refresh('Gasto anulado.');
+    } catch (err) {
+      toast(err.message || 'No se pudo anular el gasto.', 'error');
+    }
+  }
+
   /* ================= CAJA ================= */
   function renderCaja() {
-    const day = C.summarizeDay({ sales: state.sales, details: state.details, date: state.cajaDate });
+    const day = C.summarizeDay({ sales: state.sales, details: state.details, gastos: state.gastos, date: state.cajaDate });
     const method = state.cajaMethod;
     const visibleList = method === 'ALL' ? day.list : day.list.filter((t) => t.pago === method);
     const visibleTotal = visibleList.reduce((s, t) => s + Number(t.total || 0), 0);
@@ -603,6 +684,12 @@
     const cierre = C.cierreTotals(day, { efectivoContado: efContado, mpContado });
     paintDiff('cajaDifEfectivo', cierre.efectivoDiferencia);
     paintDiff('cajaDifMp', cierre.mpDiferencia);
+
+    // Mostrar impacto de gastos en caja
+    const info = $('cajaGastosInfo');
+    if (info) {
+      info.innerHTML = `Gastos que afectan caja: <strong>${C.formatMoney(day.gastosAfectanCaja)}</strong> · A cuenta: <strong>${C.formatMoney(day.gastosNoAfectanCaja)}</strong> · <strong>Neto: ${C.formatMoney(cierre.neto)}</strong>`;
+    }
 
     $('cajaTicketsTable').innerHTML = visibleList.length ? visibleList.map((t) => `
       <tr class="${t.estado === 'Anulado' ? 'row-muted' : ''}">
@@ -632,7 +719,7 @@
   }
 
   async function saveCierre() {
-    const day = C.summarizeDay({ sales: state.sales, details: state.details, date: state.cajaDate });
+    const day = C.summarizeDay({ sales: state.sales, details: state.details, gastos: state.gastos, date: state.cajaDate });
     const payload = {
       fecha: state.cajaDate,
       efectivoContado: Number($('cajaEfectivoContado').value || 0),
@@ -771,6 +858,15 @@
     $('cajaMpContado').addEventListener('input', renderCaja);
     $('saveCierreBtn').addEventListener('click', saveCierre);
 
+    $('btnNewGasto').addEventListener('click', () => { $('gFecha').value = state.gastoDate || C.toISODate(new Date()); openModal('newGastoModal'); });
+    $('saveGastoBtn').addEventListener('click', saveGasto);
+    $('gastoFilterDate').addEventListener('change', (e) => { state.gastoDate = e.target.value; renderGastos(); });
+    $('gastoFilterCategoria').addEventListener('change', (e) => { state.gastoCategoria = e.target.value; renderGastos(); });
+    $('gastosTableBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-void-gasto]');
+      if (btn) voidGasto(btn.dataset.voidGasto);
+    });
+
     $('exportSummaryBtn').addEventListener('click', exportSummary);
     $('exportTicketsBtn').addEventListener('click', exportTickets);
     $('exportCierresBtn').addEventListener('click', exportCierres);
@@ -793,6 +889,7 @@
   async function boot() {
     bindEvents();
     $('cajaDate').value = state.cajaDate;
+    $('gastoFilterDate').value = state.gastoDate;
     const session = Api.loadSession();
     if (session) {
       state.user = session.user;

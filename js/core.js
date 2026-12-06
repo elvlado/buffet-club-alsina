@@ -126,7 +126,7 @@
     return Math.round(((current - previous) / previous) * 100);
   }
 
-  function summarize({ products = [], sales = [], details = [], now = new Date() }) {
+  function summarize({ products = [], sales = [], details = [], gastos = [], now = new Date() }) {
     const week = weekRange(now);
     const completed = sales.filter(isCompleted);
     const weekSales = completed.filter((sale) => sale.fecha >= week.start && sale.fecha <= week.end);
@@ -134,6 +134,9 @@
     const weeklyRevenue = sumBy(weekSales, (sale) => sale.total);
     const weeklyMargin = sumBy(weekSales, (sale) => number(sale.total) - number(sale.costo_total));
     const avgTicket = weekTickets ? Math.round(weeklyRevenue / weekTickets) : 0;
+    const weekGastos = gastos.filter((g) => isActiveGasto(g) && g.fecha >= week.start && g.fecha <= week.end);
+    const weeklyGastos = sumBy(weekGastos, (g) => g.monto);
+    const weeklyGastosCaja = sumBy(weekGastos.filter(gastoAfectaCaja), (g) => g.monto);
 
     const todayIndex = week.days.indexOf(toISODate(now));
     const daysElapsed = todayIndex >= 0 ? todayIndex + 1 : 7;
@@ -190,6 +193,9 @@
         revenueTrend: percentChange(weeklyRevenue, previousRevenue),
         ticketsTrend: percentChange(weekTickets, previousSales.length),
         marginTrend: percentChange(weeklyMargin, previousMargin),
+        weeklyGastos,
+        weeklyGastosCaja,
+        weeklyNet: weeklyRevenue - weeklyGastosCaja,
       },
       week,
       series,
@@ -206,7 +212,16 @@
     return methods;
   }
 
-  function summarizeDay({ sales = [], details = [], date }) {
+  function isActiveGasto(gasto) {
+    return String(gasto.estado || 'Activo').toLowerCase() !== 'anulado';
+  }
+
+  function gastoAfectaCaja(gasto) {
+    const v = String(gasto.afecta_caja ?? gasto.afectaCaja ?? 'SI').trim().toUpperCase();
+    return v === 'SI' || v === 'YES' || v === 'TRUE' || v === '1';
+  }
+
+  function summarizeDay({ sales = [], details = [], gastos = [], date }) {
     const daySales = sales.filter((sale) => isCompleted(sale) && sale.fecha === date);
     const byMethod = emptyMethods();
     daySales.forEach((sale) => {
@@ -228,6 +243,13 @@
       };
     });
 
+    const dayGastos = gastos.filter((g) => isActiveGasto(g) && String(g.fecha) === String(date));
+    const gastosByMethod = emptyMethods();
+    dayGastos.filter(gastoAfectaCaja).forEach((g) => {
+      const method = g.medio_pago || g.pago || 'Efectivo';
+      gastosByMethod[method] = number(gastosByMethod[method]) + number(g.monto);
+    });
+
     return {
       date,
       total: sumBy(daySales, (sale) => sale.total),
@@ -235,17 +257,28 @@
       tickets: daySales.length,
       byMethod,
       list,
+      gastosList: dayGastos,
+      gastosTotal: sumBy(dayGastos, (g) => g.monto),
+      gastosAfectanCaja: sumBy(dayGastos.filter(gastoAfectaCaja), (g) => g.monto),
+      gastosNoAfectanCaja: sumBy(dayGastos.filter((g) => !gastoAfectaCaja(g)), (g) => g.monto),
+      gastosByMethod,
     };
   }
 
   function cierreTotals(day, counts = {}) {
-    const efectivoEsperado = number(day.byMethod?.Efectivo);
-    const mpEsperado = number(day.byMethod?.MercadoPago);
+    const gastosEf = number(day.gastosByMethod?.Efectivo);
+    const gastosMp = number(day.gastosByMethod?.MercadoPago);
+    const gastosTr = number(day.gastosByMethod?.Transferencia);
+    const gastosTar = number(day.gastosByMethod?.Tarjeta);
+    const efectivoEsperado = number(day.byMethod?.Efectivo) - gastosEf;
+    const mpEsperado = number(day.byMethod?.MercadoPago) - gastosMp;
     const efectivoContado = number(counts.efectivoContado);
     const mpContado = number(counts.mpContado);
+    const gastosAfectanCaja = number(day.gastosAfectanCaja);
+    const total = number(day.total);
     return {
       tickets: number(day.tickets),
-      total: number(day.total),
+      total,
       margin: number(day.margin),
       efectivoEsperado,
       efectivoContado,
@@ -253,8 +286,12 @@
       mpEsperado,
       mpContado,
       mpDiferencia: mpContado - mpEsperado,
-      transferencia: number(day.byMethod?.Transferencia),
-      tarjeta: number(day.byMethod?.Tarjeta),
+      transferencia: number(day.byMethod?.Transferencia) - gastosTr,
+      tarjeta: number(day.byMethod?.Tarjeta) - gastosTar,
+      gastosTotal: number(day.gastosTotal),
+      gastosAfectanCaja,
+      gastosNoAfectanCaja: number(day.gastosNoAfectanCaja),
+      neto: total - gastosAfectanCaja,
     };
   }
 
