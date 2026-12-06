@@ -10,6 +10,14 @@ App web para registrar ventas, controlar stock y hacer cierre de caja en el buff
 
 La app funciona en **modo demo** sin configurar nada (datos locales en el navegador). Para usarla en producción hay que conectar la planilla con Apps Script (ver `docs/SETUP.md`).
 
+## Manual del cliente
+
+- **Versión imprimible (A4, con capturas):** `docs/manual/index.html` → también publicada en <https://elvlado.github.io/buffet-club-alsina/docs/manual/>
+- **Versión editable:** `docs/MANUAL-CLIENTE.md`
+- **Puesta a punto antes de entregar:** `docs/ENTREGA.md`
+
+El manual no incluye la contraseña.
+
 ## Desarrollo
 
 ```bash
@@ -43,7 +51,10 @@ window.APP_CONFIG = {
 - `js/app.js` — UI
 - `apps-script/Code.gs` — backend Google Sheets
 - `docs/SETUP.md` — configuración de Google
-- `docs/USO.md` — guía para el buffet
+- `docs/USO.md` — guía rápida para el buffet
+- `docs/MANUAL-CLIENTE.md` — manual completo (editable)
+- `docs/manual/index.html` — manual imprimible con capturas
+- `docs/ENTREGA.md` — checklist de puesta a punto
 - `tests/` — tests (`node --test`)
 
 ## Acceso

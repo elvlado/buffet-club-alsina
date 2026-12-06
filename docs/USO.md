@@ -1,5 +1,7 @@
 # Uso diario — Buffet Club Alsina
 
+> Esta es una guía corta. El **manual completo con capturas** está en `docs/MANUAL-CLIENTE.md` y en la versión imprimible `docs/manual/index.html`.
+
 ## Ingresar
 
 - Abrí la app (link de la notebook).

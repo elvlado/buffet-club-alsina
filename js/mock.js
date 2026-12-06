@@ -1,4 +1,4 @@
-﻿// Datos de demostraciÃ³n. No son datos reales del negocio.
+// Datos de demostración. Los costos son sintéticos y no representan los costos reales del negocio.
 (function (root, factory) {
   const api = factory(root.Core);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -20,74 +20,91 @@
     const today = isoToday();
     const d = (offset) => Core.toISODate(Core.addDays(Core.parseISODate(today), offset));
     return [
-      { ticket: 'TK-0001', fecha: d(-2), hora: '11:20', cliente: 'Consumidor Final', pago: 'Efectivo', total: 6000, costo_total: 3320, estado: 'Completado', anulado_en: '' },
-      { ticket: 'TK-0002', fecha: d(-1), hora: '13:05', cliente: 'Consumidor Final', pago: 'MercadoPago', total: 8700, costo_total: 3980, estado: 'Completado', anulado_en: '' },
-      { ticket: 'TK-0003', fecha: today, hora: '10:15', cliente: 'Consumidor Final', pago: 'Efectivo', total: 3200, costo_total: 1500, estado: 'Completado', anulado_en: '' },
-      { ticket: 'TK-0004', fecha: today, hora: '12:40', cliente: 'Consumidor Final', pago: 'Transferencia', total: 7000, costo_total: 3500, estado: 'Completado', anulado_en: '' },
+      { ticket: 'TK-0001', fecha: d(-2), hora: '11:20', cliente: 'Consumidor Final', pago: 'Efectivo', total: 6000, costo_total: 0, estado: 'Completado', anulado_en: '' },
+      { ticket: 'TK-0002', fecha: d(-1), hora: '13:05', cliente: 'Consumidor Final', pago: 'MercadoPago', total: 8700, costo_total: 0, estado: 'Completado', anulado_en: '' },
+      { ticket: 'TK-0003', fecha: today, hora: '10:15', cliente: 'Consumidor Final', pago: 'Efectivo', total: 3200, costo_total: 0, estado: 'Completado', anulado_en: '' },
+      { ticket: 'TK-0004', fecha: today, hora: '12:40', cliente: 'Consumidor Final', pago: 'Transferencia', total: 7000, costo_total: 0, estado: 'Completado', anulado_en: '' },
     ];
   }
 
   function makeDetails() {
     return [
-      { ticket: 'TK-0001', codigo: 'GAS-001', producto: 'Linea Coca 500', cantidad: 2, precio_unitario: 2500, costo_unitario: 1460, subtotal: 5000 },
-      { ticket: 'TK-0001', codigo: 'AGU-001', producto: 'Agua 500', cantidad: 1, precio_unitario: 1000, costo_unitario: 400, subtotal: 1000 },
-      { ticket: 'TK-0002', codigo: 'CER-002', producto: 'Miller Lata', cantidad: 2, precio_unitario: 4000, costo_unitario: 1820, subtotal: 8000 },
-      { ticket: 'TK-0002', codigo: 'GOL-001', producto: 'Guaymallen', cantidad: 1, precio_unitario: 700, costo_unitario: 340, subtotal: 700 },
-      { ticket: 'TK-0003', codigo: 'JUG-001', producto: 'Baggio', cantidad: 2, precio_unitario: 1000, costo_unitario: 500, subtotal: 2000 },
-      { ticket: 'TK-0003', codigo: 'GOL-008', producto: 'Yummy', cantidad: 1, precio_unitario: 1200, costo_unitario: 500, subtotal: 1200 },
-      { ticket: 'TK-0004', codigo: 'CER-001', producto: 'Brahma Lata', cantidad: 2, precio_unitario: 3500, costo_unitario: 1750, subtotal: 7000 },
+      { ticket: 'TK-0001', codigo: 'GAS-001', producto: 'Linea Coca 500', cantidad: 2, precio_unitario: 2500, costo_unitario: 0, subtotal: 5000 },
+      { ticket: 'TK-0001', codigo: 'AGU-001', producto: 'Agua 500', cantidad: 1, precio_unitario: 1000, costo_unitario: 0, subtotal: 1000 },
+      { ticket: 'TK-0002', codigo: 'CER-002', producto: 'Miller Lata', cantidad: 2, precio_unitario: 4000, costo_unitario: 0, subtotal: 8000 },
+      { ticket: 'TK-0002', codigo: 'GOL-001', producto: 'Guaymallen', cantidad: 1, precio_unitario: 700, costo_unitario: 0, subtotal: 700 },
+      { ticket: 'TK-0003', codigo: 'JUG-001', producto: 'Baggio', cantidad: 2, precio_unitario: 1000, costo_unitario: 0, subtotal: 2000 },
+      { ticket: 'TK-0003', codigo: 'GOL-008', producto: 'Yummy', cantidad: 1, precio_unitario: 1200, costo_unitario: 0, subtotal: 1200 },
+      { ticket: 'TK-0004', codigo: 'CER-001', producto: 'Brahma Lata', cantidad: 2, precio_unitario: 3500, costo_unitario: 0, subtotal: 7000 },
     ];
   }
 
   function seed() {
     const products = [
-      { codigo: 'GAS-001', producto: 'Linea Coca 500', categoria: 'Gaseosas', pre_compra: 1460, pre_venta: 2500, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GAS-002', producto: 'Linea Pepsi 500', categoria: 'Gaseosas', pre_compra: 1075, pre_venta: 2000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GAS-003', producto: 'Linea Manaos 500', categoria: 'Gaseosas', pre_compra: 625, pre_venta: 1500, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'AGU-001', producto: 'Agua 500', categoria: 'Aguas', pre_compra: 400, pre_venta: 1000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'JUG-001', producto: 'Baggio', categoria: 'Jugos y energizantes', pre_compra: 500, pre_venta: 1000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'JUG-002', producto: 'Power', categoria: 'Jugos y energizantes', pre_compra: 1200, pre_venta: 2500, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'JUG-003', producto: 'Cunnington', categoria: 'Jugos y energizantes', pre_compra: 730, pre_venta: 1500, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'JUG-004', producto: 'Placer 500', categoria: 'Jugos y energizantes', pre_compra: 520, pre_venta: 1000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GAS-004', producto: 'Linea Coca 1,75', categoria: 'Gaseosas', pre_compra: 3150, pre_venta: 5000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'JUG-005', producto: 'Placer 1,5', categoria: 'Jugos y energizantes', pre_compra: 992, pre_venta: 2000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'AGU-002', producto: 'Agua 2 litros', categoria: 'Aguas', pre_compra: 650, pre_venta: 2000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'CER-001', producto: 'Brahma Lata', categoria: 'Cervezas', pre_compra: 1750, pre_venta: 3500, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'CER-002', producto: 'Miller Lata', categoria: 'Cervezas', pre_compra: 1820, pre_venta: 4000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'CER-003', producto: 'Andes Lata', categoria: 'Cervezas', pre_compra: 1870, pre_venta: 4000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'CER-004', producto: 'Brahma Litro', categoria: 'Cervezas', pre_compra: 3200, pre_venta: 7000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'CER-005', producto: 'Miller Litro', categoria: 'Cervezas', pre_compra: 3600, pre_venta: 7500, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'CER-006', producto: 'Stella Litro', categoria: 'Cervezas', pre_compra: 4300, pre_venta: 8500, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GAS-001', producto: 'Linea Coca 500', categoria: 'Gaseosas', pre_compra: 0, pre_venta: 2500, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GAS-002', producto: 'Linea Pepsi 500', categoria: 'Gaseosas', pre_compra: 0, pre_venta: 2000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GAS-003', producto: 'Linea Manaos 500', categoria: 'Gaseosas', pre_compra: 0, pre_venta: 1500, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'AGU-001', producto: 'Agua 500', categoria: 'Aguas', pre_compra: 0, pre_venta: 1000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'JUG-001', producto: 'Baggio', categoria: 'Jugos y energizantes', pre_compra: 0, pre_venta: 1000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'JUG-002', producto: 'Power', categoria: 'Jugos y energizantes', pre_compra: 0, pre_venta: 2500, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'JUG-003', producto: 'Cunnington', categoria: 'Jugos y energizantes', pre_compra: 0, pre_venta: 1500, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'JUG-004', producto: 'Placer 500', categoria: 'Jugos y energizantes', pre_compra: 0, pre_venta: 1000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GAS-004', producto: 'Linea Coca 1,75', categoria: 'Gaseosas', pre_compra: 0, pre_venta: 5000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'JUG-005', producto: 'Placer 1,5', categoria: 'Jugos y energizantes', pre_compra: 0, pre_venta: 2000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'AGU-002', producto: 'Agua 2 litros', categoria: 'Aguas', pre_compra: 0, pre_venta: 2000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'CER-001', producto: 'Brahma Lata', categoria: 'Cervezas', pre_compra: 0, pre_venta: 3500, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'CER-002', producto: 'Miller Lata', categoria: 'Cervezas', pre_compra: 0, pre_venta: 4000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'CER-003', producto: 'Andes Lata', categoria: 'Cervezas', pre_compra: 0, pre_venta: 4000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'CER-004', producto: 'Brahma Litro', categoria: 'Cervezas', pre_compra: 0, pre_venta: 7000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'CER-005', producto: 'Miller Litro', categoria: 'Cervezas', pre_compra: 0, pre_venta: 7500, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'CER-006', producto: 'Stella Litro', categoria: 'Cervezas', pre_compra: 0, pre_venta: 8500, stock: 50, stock_minimo: 10, activo: 'SI' },
       { codigo: 'TRA-001', producto: 'Fernet', categoria: 'Tragos', pre_compra: 0, pre_venta: 0, stock: 50, stock_minimo: 10, activo: 'SI' },
       { codigo: 'TRA-002', producto: 'Gancia', categoria: 'Tragos', pre_compra: 0, pre_venta: 0, stock: 50, stock_minimo: 10, activo: 'SI' },
       { codigo: 'TRA-003', producto: 'Cynar', categoria: 'Tragos', pre_compra: 0, pre_venta: 0, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GOL-001', producto: 'Guaymallen', categoria: 'Golosinas', pre_compra: 340, pre_venta: 700, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GOL-002', producto: 'Jorgito', categoria: 'Golosinas', pre_compra: 1000, pre_venta: 2000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GOL-003', producto: 'Mentitas', categoria: 'Golosinas', pre_compra: 400, pre_venta: 800, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GOL-004', producto: 'Buldog', categoria: 'Golosinas', pre_compra: 1000, pre_venta: 2000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GOL-005', producto: 'Bolsa Mogul', categoria: 'Golosinas', pre_compra: 670, pre_venta: 1500, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GOL-006', producto: 'Pipas', categoria: 'Golosinas', pre_compra: 750, pre_venta: 2000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GAL-001', producto: 'Club Social', categoria: 'Galletitas', pre_compra: 670, pre_venta: 1500, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GOL-007', producto: 'Gongys', categoria: 'Golosinas', pre_compra: 500, pre_venta: 1200, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GOL-008', producto: 'Yummy', categoria: 'Golosinas', pre_compra: 500, pre_venta: 1200, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GOL-009', producto: 'Roll Tubo Mogul', categoria: 'Golosinas', pre_compra: 670, pre_venta: 1500, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GOL-010', producto: 'Bolsita caramelos', categoria: 'Golosinas', pre_compra: 1000, pre_venta: 2000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'VAR-001', producto: 'Juguetes', categoria: 'Varios', pre_compra: 400, pre_venta: 1000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GOL-011', producto: 'Pop chicle', categoria: 'Golosinas', pre_compra: 250, pre_venta: 500, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GOL-012', producto: 'Flyn Paff', categoria: 'Golosinas', pre_compra: 125, pre_venta: 250, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GOL-013', producto: 'Sugus confi', categoria: 'Golosinas', pre_compra: 1500, pre_venta: 3000, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GOL-014', producto: 'Pico dulce', categoria: 'Golosinas', pre_compra: 250, pre_venta: 0, stock: 50, stock_minimo: 10, activo: 'SI' },
-      { codigo: 'GOL-015', producto: 'Bon o Bon', categoria: 'Golosinas', pre_compra: 700, pre_venta: 1500, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GOL-001', producto: 'Guaymallen', categoria: 'Golosinas', pre_compra: 0, pre_venta: 700, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GOL-002', producto: 'Jorgito', categoria: 'Golosinas', pre_compra: 0, pre_venta: 2000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GOL-003', producto: 'Mentitas', categoria: 'Golosinas', pre_compra: 0, pre_venta: 800, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GOL-004', producto: 'Buldog', categoria: 'Golosinas', pre_compra: 0, pre_venta: 2000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GOL-005', producto: 'Bolsa Mogul', categoria: 'Golosinas', pre_compra: 0, pre_venta: 1500, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GOL-006', producto: 'Pipas', categoria: 'Golosinas', pre_compra: 0, pre_venta: 2000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GAL-001', producto: 'Club Social', categoria: 'Galletitas', pre_compra: 0, pre_venta: 1500, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GOL-007', producto: 'Gongys', categoria: 'Golosinas', pre_compra: 0, pre_venta: 1200, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GOL-008', producto: 'Yummy', categoria: 'Golosinas', pre_compra: 0, pre_venta: 1200, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GOL-009', producto: 'Roll Tubo Mogul', categoria: 'Golosinas', pre_compra: 0, pre_venta: 1500, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GOL-010', producto: 'Bolsita caramelos', categoria: 'Golosinas', pre_compra: 0, pre_venta: 2000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'VAR-001', producto: 'Juguetes', categoria: 'Varios', pre_compra: 0, pre_venta: 1000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GOL-011', producto: 'Pop chicle', categoria: 'Golosinas', pre_compra: 0, pre_venta: 500, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GOL-012', producto: 'Flyn Paff', categoria: 'Golosinas', pre_compra: 0, pre_venta: 250, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GOL-013', producto: 'Sugus confi', categoria: 'Golosinas', pre_compra: 0, pre_venta: 3000, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GOL-014', producto: 'Pico dulce', categoria: 'Golosinas', pre_compra: 0, pre_venta: 0, stock: 50, stock_minimo: 10, activo: 'SI' },
+      { codigo: 'GOL-015', producto: 'Bon o Bon', categoria: 'Golosinas', pre_compra: 0, pre_venta: 1500, stock: 50, stock_minimo: 10, activo: 'SI' },
       { codigo: 'GOL-016', producto: 'Caramelos', categoria: 'Golosinas', pre_compra: 0, pre_venta: 250, stock: 50, stock_minimo: 10, activo: 'SI' },
     ];
     const sales = makeSales();
     const details = makeDetails();
+    // Costos de demostración: sintéticos. No son los costos reales del buffet.
+    products.forEach((p) => {
+      p.pre_compra = Math.round(Number(p.pre_venta) * 0.4);
+    });
+    details.forEach((d) => {
+      d.costo_unitario = Math.round(Number(d.precio_unitario) * 0.4);
+    });
+    sales.forEach((sale) => {
+      sale.costo_total = details
+        .filter((d) => d.ticket === sale.ticket)
+        .reduce((sum, d) => sum + Number(d.costo_unitario) * Number(d.cantidad), 0);
+    });
     // Descontar stock de las ventas demo para que los números sean coherentes.
     details.forEach((d) => {
       const p = products.find((x) => x.codigo === d.codigo);
       if (p) p.stock = Math.max(0, Number(p.stock) - Number(d.cantidad));
     });
-    return { products, sales, details, cierres, gastos: [] };
+    const today = isoToday();
+    const gastos = [
+      { id: 'GAS-0001', fecha: today, hora_carga: '09:10', categoria: 'Limpieza', descripcion: 'Servilletas y detergente', medio_pago: 'Efectivo', monto: 1200, comprobante: 'Factura A-0001', observaciones: '', afecta_caja: 'SI', usuario: 'admin', estado: 'Activo', anulado_en: '' },
+      { id: 'GAS-0002', fecha: today, hora_carga: '10:30', categoria: 'Servicios', descripcion: 'Factura de luz', medio_pago: 'Transferencia', monto: 18000, comprobante: 'Factura B-0002', observaciones: 'Vence el 20/12', afecta_caja: 'NO', usuario: 'admin', estado: 'Activo', anulado_en: '' },
+    ];
+    return { products, sales, details, cierres: [], gastos };
   }
 
   function load() {
@@ -129,9 +146,9 @@
   }
 
   function login(user, pass) {
-    if (USERS[user] !== pass) return { ok: false, error: 'Usuario o contraseÃ±a incorrectos.' };
+    if (USERS[user] !== pass) return { ok: false, error: 'Usuario o contraseña incorrectos.' };
     const token = makeToken();
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ token, user, exp: Date.now() + 12 * 3600 * 1000 }));
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ token, user, exp: Date.now() + 6 * 3600 * 1000 }));
     return { ok: true, token, user };
   }
 
@@ -175,7 +192,7 @@
         return { ok: false, error: 'Producto no vendible: ' + product.producto };
       }
       const qty = Math.floor(Number(item.cantidad || 0));
-      if (qty <= 0) return { ok: false, error: 'Cantidad invÃ¡lida para ' + product.producto };
+      if (qty <= 0) return { ok: false, error: 'Cantidad inválida para ' + product.producto };
       if (Number(product.stock) < qty) {
         return { ok: false, error: 'Stock insuficiente para ' + product.producto + '. Disponible: ' + product.stock };
       }

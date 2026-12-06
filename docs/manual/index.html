@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Manual de uso — Buffet Club Alsina</title>
+  <style>
+    :root {
+      --ink: #1c1d21;
+      --muted: #5d626b;
+      --line: #d9dce1;
+      --soft: #f4f5f7;
+      --accent: #1f6feb;
+      --warn: #b45309;
+      --warn-bg: #fff7ed;
+      --rule: #b42318;
+      --rule-bg: #fef3f2;
+      --tip: #0f766e;
+      --tip-bg: #f0fdfa;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: #e8eaee;
+      color: var(--ink);
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.55;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 18px;
+      background: #141416;
+      color: #fff;
+      font-size: 9.5pt;
+    }
+    .toolbar .hint { color: #c9ccd2; }
+    .toolbar button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 18px;
+      background: #fff;
+      color: #141416;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .doc {
+      width: 210mm;
+      max-width: 100%;
+      margin: 18px auto 48px;
+      padding: 18mm 16mm 20mm;
+      background: #fff;
+      box-shadow: 0 18px 50px rgba(15, 20, 30, 0.14);
+    }
+    .cover {
+      min-height: 242mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-top: 10px solid #141416;
+      padding-top: 22mm;
+    }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .cover h1 {
+      margin: 0;
+      font-size: 34pt;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+    .cover .subtitle {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 15pt;
+      line-height: 1.35;
+      max-width: 150mm;
+    }
+    .cover .rule {
+      width: 60mm;
+      height: 4px;
+      margin: 26px 0;
+      background: #141416;
+    }
+    .quick {
+      display: grid;
+      grid-template-columns: 38mm 1fr;
+      gap: 0;
+      max-width: 165mm;
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .quick dt,
+    .quick dd {
+      margin: 0;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 10pt;
+    }
+    .quick dt {
+      background: var(--soft);
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .quick dd { background: #fff; }
+    .quick dt:last-of-type,
+    .quick dd:last-of-type { border-bottom: 0; }
+    .cover .foot {
+      margin-top: 26px;
+      color: var(--muted);
+      font-size: 9pt;
+      max-width: 150mm;
+    }
+    .toc { break-after: page; }
+    h2 {
+      margin: 34px 0 12px;
+      padding-top: 8px;
+      border-top: 2px solid #141416;
+      font-size: 19pt;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 12.5pt;
+    }
+    h4 {
+      margin: 16px 0 6px;
+      font-size: 11pt;
+    }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 0 0 12px; padding-left: 22px; }
+    li { margin: 3px 0; }
+    strong { font-weight: 700; }
+    a { color: var(--accent); }
+    .lead { color: var(--muted); font-size: 11.5pt; }
+    .toc ol {
+      columns: 2;
+      column-gap: 18mm;
+      padding-left: 20px;
+      font-size: 10.5pt;
+    }
+    .toc li { margin: 7px 0; break-inside: avoid; }
+    .toc a { color: var(--ink); text-decoration: none; }
+    .toc a:hover { color: var(--accent); }
+    .note {
+      margin: 14px 0;
+      padding: 12px 14px;
+      border-left: 4px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      background: var(--soft);
+      font-size: 10pt;
+    }
+    .tip {
+      border-left-color: var(--tip);
+      background: var(--tip-bg);
+    }
+    .warn {
+      border-left-color: var(--warn);
+      background: var(--warn-bg);
+    }
+    .rule-box {
+      border-left-color: var(--rule);
+      background: var(--rule-bg);
+    }
+    .note p:last-child { margin-bottom: 0; }
+    .note .label {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 8.5pt;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .warn .label { color: var(--warn); }
+    .rule-box .label { color: var(--rule); }
+    .tip .label { color: var(--tip); }
+    figure {
+      margin: 14px 0 18px;
+      break-inside: avoid;
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+    figcaption {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 9pt;
+    }
+    table {
+      width: 100%;
+      margin: 12px 0 16px;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+      break-inside: avoid;
+    }
+    th, td {
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--soft);
+      font-weight: 700;
+    }
+    tbody tr:nth-child(even) td { background: #fafbfc; }
+    .nowrap { white-space: nowrap; }
+    .steps { counter-reset: step; list-style: none; padding-left: 0; }
+    .steps li {
+      position: relative;
+      margin: 8px 0;
+      padding-left: 34px;
+    }
+    .steps li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 1px;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: #141416;
+      color: #fff;
+      font-size: 9pt;
+      font-weight: 700;
+      text-align: center;
+      line-height: 23px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .card {
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      break-inside: avoid;
+    }
+    .card h4 { margin-top: 0; }
+    .card ul { margin-bottom: 0; }
+    .page-break { break-before: page; }
+    .keep { break-inside: avoid; }
+    .tag {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 8.5pt;
+      font-weight: 700;
+      vertical-align: 1px;
+    }
+    .signature {
+      margin-top: 30px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 9pt;
+    }
+    @media (max-width: 900px) {
+      .doc { padding: 22px 18px; }
+      .cover { min-height: auto; padding-top: 30px; }
+      .toc ol { columns: 1; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @page {
+      size: A4;
+      margin: 14mm 13mm 16mm;
+    }
+    @media print {
+      body { background: #fff; font-size: 10.3pt; }
+      .toolbar { display: none; }
+      .doc {
+        width: auto;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      .cover { min-height: 255mm; border-top-width: 8px; }
+      a { color: inherit; text-decoration: none; }
+      h2, h3, h4 { break-after: avoid; }
+      figure, table, .card, .note { break-inside: avoid; }
+      .toc { break-after: page; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span class="hint">Documento imprimible · A4 · elegí “Guardar como PDF” en el diálogo de impresión</span>
+    <button type="button" id="printBtn">Imprimir / Guardar PDF</button>
+  </div>
+
+  <main class="doc">
+    <section class="cover">
+      <p class="eyebrow">Buffet Club Alsina</p>
+      <h1>Manual de uso</h1>
+      <p class="subtitle">Guía para el día a día: app de mostrador + planilla de Google.</p>
+      <div class="rule"></div>
+      <dl class="quick">
+        <dt>App</dt><dd>https://elvlado.github.io/buffet-club-alsina/</dd>
+        <dt>Usuario</dt><dd><strong>admin</strong></dd>
+        <dt>Contraseña</dt><dd>La que te entregó el responsable. No está en este manual.</dd>
+        <dt>Base de datos</dt><dd>Planilla de Google del buffet (privada).</dd>
+        <dt>Versión</dt><dd>Diciembre 2026</dd>
+      </dl>
+      <p class="foot">Las capturas usan datos de ejemplo. Los productos, precios y ventas reales van a ser distintos. Guardá este documento en un lugar privado.</p>
+    </section>
+
+    <section class="toc">
+      <h2 style="margin-top:0;">Índice</h2>
+      <ol>
+        <li><a href="#antes">Antes de empezar</a></li>
+        <li><a href="#ingresar">Ingresar y salir</a></li>
+        <li><a href="#recorrido">Recorrido por la app</a></li>
+        <li><a href="#resumen">Resumen</a></li>
+        <li><a href="#pedidos">Pedidos: cargar una venta</a></li>
+        <li><a href="#tickets">Tickets: ver, imprimir y anular</a></li>
+        <li><a href="#stock">Stock</a></li>
+        <li><a href="#gastos">Gastos</a></li>
+        <li><a href="#caja">Cierre de caja</a></li>
+        <li><a href="#planilla">La planilla de Google (el “Excel”)</a></li>
+        <li><a href="#seguridad">Seguridad y reglas de oro</a></li>
+        <li><a href="#problemas">Problemas frecuentes</a></li>
+        <li><a href="#rutina">Rutina diaria sugerida</a></li>
+        <li><a href="#glosario">Glosario</a></li>
+        <li><a href="#ayuda">Ayuda rápida</a></li>
+      </ol>
+      <div class="note tip">
+        <span class="label">Cómo usar este manual</span>
+        <p>No hace falta leerlo todo de una vez. Para el día a día alcanza con las secciones 5 a 9. La sección 10 explica la planilla y la 11 las reglas de seguridad. Al final hay una hoja de ayuda rápida para imprimir y dejar en el mostrador.</p>
+      </div>
+    </section>
+
+    <section id="antes">
+      <h2>1. Antes de empezar</h2>
+      <p class="lead">La app tiene dos partes que trabajan juntas:</p>
+      <ul>
+        <li><strong>La app</strong> es la pantalla del mostrador: ahí cargás ventas, gastos y el cierre.</li>
+        <li><strong>La planilla de Google</strong> es la base de datos: guarda todo. Es privada y vive en la cuenta de Google del buffet.</li>
+      </ul>
+      <p>Cada venta que confirmás en la app se guarda en la planilla y descuenta stock. Si editás un precio o un stock en la planilla, la app lo toma al refrescar (como máximo en 1 minuto, o al recargar la página).</p>
+
+      <div class="two-col">
+        <div class="card">
+          <h4>Qué necesitás</h4>
+          <ul>
+            <li>Notebook o PC con Chrome, Edge o Firefox actualizado.</li>
+            <li>Conexión a internet.</li>
+            <li>La dirección de la app y la contraseña.</li>
+            <li>No hay nada que instalar.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Qué no tenés que hacer</h4>
+          <ul>
+            <li>No instales programas extra.</li>
+            <li>No compartas la planilla con “cualquiera con el link”.</li>
+            <li>No borres pestañas ni encabezados.</li>
+            <li>No edites las ventas a mano.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="note warn">
+        <span class="label">Importante</span>
+        <p>La dirección de la app es pública, pero los datos están protegidos por el login. No compartas la contraseña ni la planilla con personas que no deban ver costos y ventas.</p>
+      </div>
+    </section>
+
+    <section id="ingresar" class="page-break">
+      <h2>2. Ingresar y salir</h2>
+      <ol class="steps">
+        <li>Abrí la dirección de la app en el navegador.</li>
+        <li>Usuario: <strong>admin</strong>.</li>
+        <li>Escribí la contraseña que te entregaron.</li>
+        <li>Tocá <strong>Ingresar</strong>.</li>
+      </ol>
+      <figure>
+        <img src="capturas/login.png" alt="Pantalla de ingreso a la app" />
+        <figcaption>Pantalla de ingreso. La contraseña se entrega aparte y no se muestra en este manual.</figcaption>
+      </figure>
+
+      <h3>Salir y cambiar la contraseña</h3>
+      <ul>
+        <li><strong>Salir:</strong> botón arriba a la derecha. Usalo siempre en una computadora compartida.</li>
+        <li><strong>Clave:</strong> abre el formulario para cambiar la contraseña. Pedí la actual, la nueva (mínimo 8 caracteres) y repetila.</li>
+      </ul>
+      <figure>
+        <img src="capturas/clave.png" alt="Formulario para cambiar la contraseña" />
+        <figcaption>El cambio de contraseña se guarda al instante. Elegí una clave que no uses en otros lados.</figcaption>
+      </figure>
+
+      <div class="note">
+        <span class="label">Sesión y bloqueo</span>
+        <p>La sesión dura <strong>6 horas</strong>. Después de <strong>5 intentos fallidos</strong>, el ingreso se bloquea <strong>5 minutos</strong>. Si la app pide login de nuevo, es normal.</p>
+      </div>
+    </section>
+
+    <section id="recorrido">
+      <h2>3. Recorrido por la app</h2>
+      <p>El menú de la izquierda tiene seis secciones:</p>
+      <table>
+        <thead><tr><th style="width:32mm;">Sección</th><th>Para qué sirve</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Resumen</strong></td><td>Ver cómo viene la semana: ventas, margen, ticket promedio, Top 5 y alertas.</td></tr>
+          <tr><td><strong>Pedidos</strong></td><td>Cargar una venta y generar el ticket.</td></tr>
+          <tr><td><strong>Stock</strong></td><td>Ver existencias, ajustar stock y crear productos.</td></tr>
+          <tr><td><strong>Tickets</strong></td><td>Buscar ventas, ver el detalle, descargar el PDF y anular.</td></tr>
+          <tr><td><strong>Gastos</strong></td><td>Registrar gastos y decidir si afectan la caja.</td></tr>
+          <tr><td><strong>Caja</strong></td><td>Hacer el arqueo del día y guardar el cierre.</td></tr>
+        </tbody>
+      </table>
+      <p>Arriba a la derecha siempre están el usuario, <strong>Clave</strong> y <strong>Salir</strong>.</p>
+      <figure>
+        <img src="capturas/resumen.png" alt="Pantalla de resumen general" />
+        <figcaption>Resumen general: indicadores de la semana, evolución de ventas, Top 5, bajo stock y últimos tickets.</figcaption>
+      </figure>
+    </section>
+
+    <section id="resumen">
+      <h2>4. Resumen</h2>
+      <p>Muestra la <strong>semana actual, de lunes a domingo</strong>.</p>
+      <table>
+        <thead><tr><th style="width:44mm;">Indicador</th><th>Qué significa</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Ticket promedio</strong></td><td>Ventas de la semana divididas por la cantidad de tickets.</td></tr>
+          <tr><td><strong>Ventas de la semana</strong></td><td>Total vendido en la semana.</td></tr>
+          <tr><td><strong>Tickets emitidos</strong></td><td>Cantidad de ventas de la semana.</td></tr>
+          <tr><td><strong>Margen de la semana</strong></td><td>Lo que quedó después de restar el costo de lo vendido. Es un dato <strong>interno</strong>.</td></tr>
+        </tbody>
+      </table>
+      <p>También vas a ver:</p>
+      <ul>
+        <li><strong>Evolución de ventas semanales:</strong> ingresos y cantidad de pedidos por día.</li>
+        <li><strong>Top 5 más vendidos:</strong> los productos que más unidades vendieron en la semana.</li>
+        <li><strong>Productos con bajo stock:</strong> los que llegaron al stock mínimo o lo pasaron.</li>
+        <li><strong>Últimos tickets:</strong> las ventas más recientes.</li>
+      </ul>
+      <p>El botón <strong>Exportar CSV</strong> descarga la información de la semana para abrir en Excel o Google Sheets.</p>
+      <div class="note rule-box">
+        <span class="label">Dato interno</span>
+        <p>El <strong>margen</strong> no se muestra en el ticket del cliente ni en el PDF. No lo saques en capturas que vayas a compartir.</p>
+      </div>
+    </section>
+
+    <section id="pedidos" class="page-break">
+      <h2>5. Pedidos: cargar una venta</h2>
+      <ol class="steps">
+        <li>Andá a <strong>Pedidos</strong>.</li>
+        <li>Buscá el producto en el catálogo o usá el filtro.</li>
+        <li>Tocá <strong>+ Agregar</strong> en cada producto. Podés cambiar la cantidad con <strong>+ / −</strong> en el carrito.</li>
+        <li>Revisá el <strong>cliente</strong> (por defecto dice “Consumidor Final”) y elegí el <strong>método de pago</strong>.</li>
+        <li>Verificá el <strong>total a cobrar</strong>.</li>
+        <li>Tocá <strong>Confirmar pedido y generar ticket</strong>.</li>
+      </ol>
+      <figure>
+        <img src="capturas/pedidos.png" alt="Pantalla de pedidos con productos en el carrito" />
+        <figcaption>Catálogo a la izquierda y detalle del pedido a la derecha. El total se actualiza solo.</figcaption>
+      </figure>
+
+      <h3>Qué pasa al confirmar</h3>
+      <ul>
+        <li>Se genera un ticket nuevo (<span class="tag">TK-0001</span>, <span class="tag">TK-0002</span>, etc.).</li>
+        <li>El stock se descuenta solo.</li>
+        <li>La venta aparece en <strong>Tickets</strong>, en <strong>Caja</strong> y en <strong>Resumen</strong>.</li>
+      </ul>
+      <p><strong>Medios de pago disponibles:</strong> Efectivo, Transferencia, MercadoPago y Tarjeta.</p>
+      <p><strong>Si un producto no se puede vender:</strong> tiene precio 0 (la app lo muestra como “Sin precio”) o está marcado como inactivo en la planilla (<code>Activo = NO</code>).</p>
+
+      <div class="note warn">
+        <span class="label">Cuidado</span>
+        <p>Si recargás la página antes de confirmar, el carrito se vacía. Confirmá la venta antes de cerrar o recargar.</p>
+      </div>
+    </section>
+
+    <section id="tickets">
+      <h2>6. Tickets: ver, imprimir y anular</h2>
+      <p>En <strong>Tickets</strong> está el historial de ventas.</p>
+      <ul>
+        <li>Podés filtrar por <strong>medio de pago</strong>.</li>
+        <li><strong>Exportar CSV</strong> descarga el historial.</li>
+        <li>Tocá <strong>Ver</strong> para abrir el detalle de un ticket.</li>
+      </ul>
+      <figure>
+        <img src="capturas/ticket.png" alt="Detalle de un ticket" />
+        <figcaption>Detalle del ticket: productos, cantidades, precios, total y medio de pago.</figcaption>
+      </figure>
+
+      <h3>Descargar o imprimir el ticket</h3>
+      <ol class="steps">
+        <li>Abrí el detalle del ticket.</li>
+        <li>Tocá <strong>Descargar PDF</strong>.</li>
+        <li>Se abre una ventana con el comprobante.</li>
+        <li>En el navegador elegí <strong>Guardar como PDF</strong> o <strong>Imprimir</strong>.</li>
+      </ol>
+      <p>El comprobante muestra productos, cantidades, precios, total y medio de pago. <strong>No muestra costos ni margen.</strong></p>
+
+      <h3>Anular un ticket</h3>
+      <ol class="steps">
+        <li>Abrí el detalle del ticket.</li>
+        <li>Tocá <strong>Anular ticket</strong> y confirmá.</li>
+      </ol>
+      <p>Al anular:</p>
+      <ul>
+        <li>El stock <strong>vuelve</strong> a la cantidad anterior.</li>
+        <li>La venta deja de contar en Resumen, Caja y métricas.</li>
+        <li>El ticket queda en el historial marcado como <strong>Anulado</strong>.</li>
+      </ul>
+      <div class="note rule-box">
+        <span class="label">No se puede deshacer</span>
+        <p>Si anulás por error, tenés que volver a cargar la venta. Antes de anular, revisá que sea el ticket correcto.</p>
+      </div>
+    </section>
+
+    <section id="stock" class="page-break">
+      <h2>7. Stock</h2>
+      <p>En <strong>Stock</strong> ves todos los productos con su costo, precio, margen y existencias.</p>
+      <figure>
+        <img src="capturas/stock.png" alt="Pantalla de control de stock" />
+        <figcaption>Control de stock: costo, precio, margen, unidades, estado y ajuste rápido.</figcaption>
+      </figure>
+      <table>
+        <thead><tr><th style="width:30mm;">Columna</th><th>Qué es</th></tr></thead>
+        <tbody>
+          <tr><td><strong>SKU</strong></td><td>Código interno del producto. No se repite.</td></tr>
+          <tr><td><strong>Producto</strong></td><td>Nombre que ve el cliente.</td></tr>
+          <tr><td><strong>Categoría</strong></td><td>Gaseosas, Cervezas, Golosinas, etc.</td></tr>
+          <tr><td><strong>Costo</strong></td><td>Lo que pagás por unidad. Es interno.</td></tr>
+          <tr><td><strong>Venta</strong></td><td>Precio al público.</td></tr>
+          <tr><td><strong>Margen</strong></td><td>Venta menos costo, en pesos y en porcentaje.</td></tr>
+          <tr><td><strong>Stock</strong></td><td>Unidades disponibles.</td></tr>
+          <tr><td><strong>Estado</strong></td><td>Disponible, Bajo stock, Sin stock o Sin precio.</td></tr>
+          <tr><td><strong>Ajuste</strong></td><td>Botones <strong>− / +</strong> para corregir el stock de a una unidad.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="two-col">
+        <div class="card">
+          <h4>Ajustar stock</h4>
+          <ul>
+            <li>Usá <strong>−</strong> o <strong>+</strong>. Cada toque guarda el cambio al instante.</li>
+            <li>Usalo para corregir diferencias después de contar la mercadería.</li>
+            <li>También podés editar el stock en la planilla (<code>Productos</code>).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Ver solo lo que está bajo</h4>
+          <ul>
+            <li>Botón <strong>Solo bajo stock</strong>.</li>
+            <li>El menú muestra la cantidad de productos en alerta.</li>
+            <li>El alerta se activa cuando el stock llega al mínimo o lo pasa.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Crear un producto</h3>
+      <ol class="steps">
+        <li>Tocá <strong>+ Nuevo producto</strong>.</li>
+        <li>Completá nombre, categoría, costo, precio, stock inicial y stock mínimo.</li>
+        <li>Tocá <strong>Guardar producto</strong>.</li>
+      </ol>
+      <figure>
+        <img src="capturas/producto.png" alt="Formulario para agregar un producto" />
+        <figcaption>El código (SKU) se genera solo a partir de la categoría.</figcaption>
+      </figure>
+      <div class="note tip">
+        <span class="label">Stock mínimo</span>
+        <p>Es el punto de alerta. Si ponés 10, el producto aparece en “bajo stock” cuando queda en 10 o menos. Ajustalo a la realidad del buffet.</p>
+      </div>
+    </section>
+
+    <section id="gastos">
+      <h2>8. Gastos</h2>
+      <p>En <strong>Gastos</strong> registrás todo lo que sale de la caja o lo que queda a cuenta.</p>
+      <figure>
+        <img src="capturas/gasto-modal.png" alt="Formulario para registrar un gasto" />
+        <figcaption>Formulario de gasto: fecha, categoría, monto, comprobante e impacto en caja.</figcaption>
+      </figure>
+
+      <h3>Cargar un gasto</h3>
+      <ol class="steps">
+        <li>Tocá <strong>+ Nuevo gasto</strong>.</li>
+        <li>Completá fecha, categoría, descripción, monto, medio de pago, comprobante e impacto en caja.</li>
+        <li>Agregá una nota si hace falta.</li>
+        <li>Tocá <strong>Guardar gasto</strong>.</li>
+      </ol>
+
+      <h3>Afecta caja vs. a cuenta</h3>
+      <table>
+        <thead><tr><th style="width:52mm;">Opción</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Afecta caja (sale del día)</strong></td><td>Descuenta el gasto del efectivo o del medio de pago en el cierre. Es plata que salió hoy.</td></tr>
+          <tr><td><strong>A cuenta / no afecta caja</strong></td><td>Solo queda registrado. <strong>No</strong> descuenta del arqueo.</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Ejemplo:</strong> si pagás $1.200 de limpieza en efectivo hoy, elegí <strong>Afecta caja</strong>. Si registrás una factura que se paga la semana que viene, elegí <strong>A cuenta</strong>.</p>
+
+      <h3>Listado de gastos</h3>
+      <ul>
+        <li>Filtrá por <strong>fecha</strong> o por <strong>categoría</strong>.</li>
+        <li>Arriba ves tres totales: gastos del día, los que afectan caja y los que no.</li>
+        <li>Para anular un gasto, tocá el botón de anular en la fila.</li>
+      </ul>
+      <figure>
+        <img src="capturas/gastos.png" alt="Listado de gastos" />
+        <figcaption>Listado y totales de gastos. La columna “Caja” indica si descuenta del arqueo.</figcaption>
+      </figure>
+      <div class="note warn">
+        <span class="label">Revisá antes de cerrar</span>
+        <p>Si un gasto no descuenta la caja, revisá que no esté en <strong>A cuenta</strong>. Si te equivocaste, anulalo y cargalo de nuevo como <strong>Afecta caja</strong>.</p>
+      </div>
+    </section>
+
+    <section id="caja" class="page-break">
+      <h2>9. Cierre de caja</h2>
+      <p>En <strong>Caja</strong> hacés el arqueo del día.</p>
+      <figure>
+        <img src="capturas/caja.png" alt="Pantalla de cierre de caja" />
+        <figcaption>Cierre de caja: totales del día, arqueo, diferencias e historial de cierres.</figcaption>
+      </figure>
+
+      <h3>Paso a paso</h3>
+      <ol class="steps">
+        <li>Elegí la <strong>fecha</strong> (por defecto, hoy).</li>
+        <li>Revisá los totales: ventas del día, tickets, efectivo, MercadoPago y margen.</li>
+        <li>Leé la línea de gastos: cuánto afecta caja, cuánto es a cuenta y el <strong>neto</strong>.</li>
+        <li>Contá la plata y completá <strong>Efectivo contado en caja</strong> y <strong>MercadoPago informado</strong>.</li>
+        <li>Mirá las <strong>diferencias</strong>: $0 coincide, positiva sobra, negativa falta.</li>
+        <li>Escribí una <strong>observación</strong> si hay diferencias.</li>
+        <li>Tocá <strong>Guardar cierre del día</strong>.</li>
+      </ol>
+
+      <h3>Cómo se calcula</h3>
+      <table>
+        <thead><tr><th style="width:46mm;">Concepto</th><th>Fórmula</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Efectivo esperado</strong></td><td>Ventas en efectivo − gastos en efectivo que afectan caja.</td></tr>
+          <tr><td><strong>Diferencia</strong></td><td>Contado − esperado.</td></tr>
+          <tr><td><strong>Neto</strong></td><td>Ventas del día − gastos que afectan caja.</td></tr>
+        </tbody>
+      </table>
+      <p>El <strong>historial de cierres</strong> queda abajo. Podés exportarlo a CSV.</p>
+      <div class="note">
+        <span class="label">Un cierre por día</span>
+        <p>Si ya guardaste un cierre para esa fecha, la app te avisa. Podés guardar otro, pero queda como un registro más. Lo normal es hacer <strong>un cierre por día</strong>.</p>
+      </div>
+    </section>
+
+    <section id="planilla" class="page-break">
+      <h2>10. La planilla de Google (el “Excel”)</h2>
+      <p class="lead">La planilla es la base de datos. La app la lee y escribe todo el tiempo.</p>
+
+      <h3>10.1 Pestañas</h3>
+      <table>
+        <thead><tr><th style="width:36mm;">Pestaña</th><th>Qué guarda</th><th style="width:34mm;">¿Se toca a mano?</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Productos</strong></td><td>Catálogo, precios, costos, stock y stock mínimo.</td><td><strong>Sí</strong></td></tr>
+          <tr><td><strong>Ventas</strong></td><td>Cabecera de cada ticket.</td><td><strong>No</strong></td></tr>
+          <tr><td><strong>DetalleVentas</strong></td><td>Productos de cada ticket.</td><td><strong>No</strong></td></tr>
+          <tr><td><strong>Gastos</strong></td><td>Gastos cargados desde la app o desde la planilla.</td><td><strong>Sí, con cuidado</strong></td></tr>
+          <tr><td><strong>Cierres</strong></td><td>Cierres de caja guardados.</td><td><strong>No</strong></td></tr>
+          <tr><td><strong>Config</strong></td><td>Configuración interna.</td><td><strong>No</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <span class="label">Hoja 1</span>
+        <p>La <strong>Hoja 1</strong> original ya no se usa. Se puede ocultar o borrar. La app solo trabaja con las pestañas de la tabla.</p>
+      </div>
+
+      <h3>10.2 Productos</h3>
+      <table>
+        <thead>
+          <tr><th>Codigo</th><th>Producto</th><th>Categoria</th><th>Pre_compra</th><th>Pre_venta</th><th>Stock</th><th>Stock_minimo</th><th>Activo</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>GAS-001</td><td>Línea Coca 500</td><td>Gaseosas</td><td>1000</td><td>2500</td><td>42</td><td>10</td><td>SI</td></tr>
+          <tr><td>CER-001</td><td>Brahma Lata</td><td>Cervezas</td><td>1400</td><td>3500</td><td>48</td><td>12</td><td>SI</td></tr>
+          <tr><td>GOL-001</td><td>Guaymallen</td><td>Golosinas</td><td>280</td><td>700</td><td>36</td><td>8</td><td>SI</td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th style="width:34mm;">Columna</th><th>Qué podés cambiar</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Producto</strong></td><td>Nombre visible.</td></tr>
+          <tr><td><strong>Categoria</strong></td><td>Agrupación del catálogo.</td></tr>
+          <tr><td><strong>Pre_compra</strong></td><td>Costo por unidad. Es interno.</td></tr>
+          <tr><td><strong>Pre_venta</strong></td><td>Precio al público.</td></tr>
+          <tr><td><strong>Stock</strong></td><td>Unidades disponibles.</td></tr>
+          <tr><td><strong>Stock_minimo</strong></td><td>Punto de alerta.</td></tr>
+          <tr><td><strong>Activo</strong></td><td><code>SI</code> para venderlo, <code>NO</code> para ocultarlo.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Cómo agregar un producto desde la planilla</h3>
+      <ol class="steps">
+        <li>Agregá una fila al final de <code>Productos</code>.</li>
+        <li>Escribí un <strong>Codigo</strong> único (por ejemplo <code>GEN-001</code>).</li>
+        <li>Completá nombre, categoría, costo, precio, stock y stock mínimo.</li>
+        <li>Poné <code>SI</code> en <strong>Activo</strong>.</li>
+        <li>Esperá hasta 1 minuto o recargá la app.</li>
+      </ol>
+      <div class="note warn">
+        <span class="label">Código único</span>
+        <p>Si el <strong>Codigo</strong> se repite, la app puede mostrar mal el producto. Usá códigos distintos. Para dar de baja un producto no borres la fila: poné <strong>Activo = NO</strong>.</p>
+      </div>
+
+      <h3>10.3 Ventas y DetalleVentas</h3>
+      <p>Son el registro de las ventas. <strong>No las edites a mano.</strong> Si necesitás corregir algo, anulá el ticket desde la app y volvé a cargarlo. Así el stock y los totales quedan bien.</p>
+
+      <h3>10.4 Gastos</h3>
+      <table>
+        <thead><tr><th style="width:36mm;">Columna</th><th>Qué poner</th></tr></thead>
+        <tbody>
+          <tr><td><strong>id</strong></td><td>Dejalo como está si lo cargó la app. Si agregás una fila, usá un ID único (por ejemplo <code>GAS-0001</code>).</td></tr>
+          <tr><td><strong>fecha</strong></td><td><code>AAAA-MM-DD</code> (ejemplo: <code>2026-12-06</code>).</td></tr>
+          <tr><td><strong>hora_carga</strong></td><td>La completa la app.</td></tr>
+          <tr><td><strong>categoria</strong></td><td>Mercadería, Bebidas, Limpieza, Sueldos, Servicios, Mantenimiento u Otros.</td></tr>
+          <tr><td><strong>descripcion</strong></td><td>Texto claro.</td></tr>
+          <tr><td><strong>medio_pago</strong></td><td>Efectivo, Transferencia, MercadoPago o Tarjeta.</td></tr>
+          <tr><td><strong>monto</strong></td><td>Número, sin puntos de miles.</td></tr>
+          <tr><td><strong>comprobante</strong></td><td>Factura, remito o nota.</td></tr>
+          <tr><td><strong>observaciones</strong></td><td>Texto libre.</td></tr>
+          <tr><td><strong>afecta_caja</strong></td><td><code>SI</code> o <code>NO</code>.</td></tr>
+          <tr><td><strong>usuario</strong></td><td><code>admin</code>.</td></tr>
+          <tr><td><strong>estado</strong></td><td><code>Activo</code> o <code>Anulado</code>.</td></tr>
+          <tr><td><strong>anulado_en</strong></td><td>Fecha y hora de anulación (la completa la app).</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Ejemplo de filas:</strong></p>
+      <table>
+        <thead><tr><th>id</th><th>fecha</th><th>categoria</th><th>descripcion</th><th>medio_pago</th><th>monto</th><th>afecta_caja</th><th>estado</th></tr></thead>
+        <tbody>
+          <tr><td>GAS-0001</td><td>2026-12-06</td><td>Limpieza</td><td>Servilletas y detergente</td><td>Efectivo</td><td>1200</td><td>SI</td><td>Activo</td></tr>
+          <tr><td>GAS-0002</td><td>2026-12-06</td><td>Servicios</td><td>Factura de luz</td><td>Transferencia</td><td>18000</td><td>NO</td><td>Activo</td></tr>
+        </tbody>
+      </table>
+      <div class="note warn">
+        <span class="label">Formato</span>
+        <p>Si cargás un gasto directo en la planilla, respetá el formato de fecha y no cambies los nombres de las columnas.</p>
+      </div>
+
+      <h3>10.5 Cierres y Config</h3>
+      <ul>
+        <li><strong>Cierres:</strong> se completan desde la app. No los edites.</li>
+        <li><strong>Config:</strong> configuración interna. <strong>No la toques.</strong></li>
+      </ul>
+
+      <h3>10.6 Sincronización y respaldos</h3>
+      <ul>
+        <li>La app se actualiza sola <strong>cada 1 minuto</strong> y también al volver a la pestaña.</li>
+        <li>Si no ves un cambio, recargá con <strong>Ctrl + F5</strong>.</li>
+        <li>Google Sheets guarda el historial de versiones: <strong>Archivo → Historial de versiones</strong>. Sirve para recuperar una edición anterior.</li>
+      </ul>
+    </section>
+
+    <section id="seguridad" class="page-break">
+      <h2>11. Seguridad y reglas de oro</h2>
+      <ol class="steps">
+        <li><strong>La contraseña es personal.</strong> No la compartas por grupos ni la escribas en la planilla.</li>
+        <li><strong>La planilla es privada.</strong> Compartila solo con quien deba ver costos y ventas. Nunca uses “cualquiera con el link”.</li>
+        <li><strong>Cerrá sesión</strong> si usás una computadora compartida.</li>
+        <li><strong>No edites</strong> las pestañas <code>Ventas</code>, <code>DetalleVentas</code>, <code>Cierres</code> ni <code>Config</code>.</li>
+        <li><strong>No borres encabezados</strong> ni cambies los nombres de las pestañas.</li>
+        <li><strong>No borres filas de productos</strong> para darlos de baja: usá <code>Activo = NO</code>.</li>
+        <li><strong>Los costos y márgenes son internos.</strong> No los muestres al cliente ni los saques en capturas.</li>
+        <li><strong>Hacé el cierre todos los días.</strong> Es la mejor forma de detectar diferencias a tiempo.</li>
+        <li><strong>Ante una duda, no borres: anulá.</strong> Anular deja rastro y devuelve el stock.</li>
+      </ol>
+      <div class="note rule-box">
+        <span class="label">Si se filtra la contraseña</span>
+        <p>Entrá a la app con el botón <strong>Clave</strong> y cambiala de inmediato. Si no podés entrar, avisá al responsable para que la resetee desde Apps Script.</p>
+      </div>
+    </section>
+
+    <section id="problemas">
+      <h2>12. Problemas frecuentes</h2>
+      <table>
+        <thead><tr><th style="width:56mm;">Problema</th><th>Qué hacer</th></tr></thead>
+        <tbody>
+          <tr><td>“Usuario o contraseña incorrectos”</td><td>Revisá mayúsculas y que no esté activado Bloq Mayús. Después de 5 intentos, esperá 5 minutos.</td></tr>
+          <tr><td>“La sesión venció”</td><td>Volvé a ingresar con usuario y contraseña. Es normal después de 6 horas.</td></tr>
+          <tr><td>“No aparecen los cambios”</td><td>Esperá 1 minuto o recargá con Ctrl + F5. Verificá que editaste la pestaña correcta.</td></tr>
+          <tr><td>“Error de conexión”</td><td>Revisá internet. Si sigue, avisá al responsable: puede que la implementación de Apps Script esté caída.</td></tr>
+          <tr><td>“No puedo vender un producto”</td><td>Tiene precio 0 o está inactivo. Corregí <code>Pre_venta</code> o poné <code>Activo = SI</code>.</td></tr>
+          <tr><td>“Me equivoqué en un ticket”</td><td>Abrí el ticket, tocalo <strong>Anular</strong> y volvé a cargar la venta.</td></tr>
+          <tr><td>“El stock no coincide”</td><td>Contá la mercadería y ajustá con <strong>+ / −</strong> o en la planilla.</td></tr>
+          <tr><td>“Un gasto no descuenta la caja”</td><td>Está en <strong>A cuenta / no afecta caja</strong>. Si corresponde, anulalo y cargalo como <strong>Afecta caja</strong>.</td></tr>
+          <tr><td>“No puedo entrar desde otra computadora”</td><td>Usá la misma dirección, usuario y contraseña. La sesión no se comparte entre equipos.</td></tr>
+          <tr><td>“El PDF sale sin datos”</td><td>Cerrá la ventana y volvé a tocar <strong>Descargar PDF</strong> desde el detalle del ticket.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="rutina">
+      <h2>13. Rutina diaria sugerida</h2>
+      <div class="two-col">
+        <div class="card">
+          <h4>Al abrir</h4>
+          <ul>
+            <li>Ingresá a la app y verificá que carga el Resumen.</li>
+            <li>Mirá los productos con <strong>bajo stock</strong>.</li>
+            <li>Contá el fondo de caja inicial, si corresponde.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Durante el día</h4>
+          <ul>
+            <li>Cargá cada venta en <strong>Pedidos</strong> y entregá el ticket.</li>
+            <li>Registrá los gastos en <strong>Gastos</strong> en el momento.</li>
+            <li>Si te equivocaste, anulá y volvé a cargar.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Al cerrar</h4>
+          <ul>
+            <li>Contá el efectivo y el MercadoPago.</li>
+            <li>Cargá los gastos del día que falten.</li>
+            <li>Hacé el <strong>Cierre de caja</strong> y guardá.</li>
+            <li>Anotá las diferencias y tocá <strong>Salir</strong>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Una vez por semana</h4>
+          <ul>
+            <li>Revisá precios, costos y stock mínimo.</li>
+            <li>Hacé un conteo físico y ajustá.</li>
+            <li>Exportá los CSV si necesitás respaldo.</li>
+            <li>Revisá el historial de versiones de la planilla.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="glosario">
+      <h2>14. Glosario</h2>
+      <table>
+        <thead><tr><th style="width:42mm;">Término</th><th>Significado</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Ticket</strong></td><td>Comprobante de una venta.</td></tr>
+          <tr><td><strong>SKU / Código</strong></td><td>Código interno único de un producto.</td></tr>
+          <tr><td><strong>Costo</strong></td><td>Lo que pagás por unidad.</td></tr>
+          <tr><td><strong>Precio de venta</strong></td><td>Lo que cobrás al cliente.</td></tr>
+          <tr><td><strong>Margen</strong></td><td>Precio de venta menos costo.</td></tr>
+          <tr><td><strong>Stock</strong></td><td>Unidades disponibles.</td></tr>
+          <tr><td><strong>Stock mínimo</strong></td><td>Nivel que dispara la alerta de bajo stock.</td></tr>
+          <tr><td><strong>Arqueo</strong></td><td>Conteo y comparación de la plata real contra lo esperado.</td></tr>
+          <tr><td><strong>Afecta caja</strong></td><td>Gasto que sale de la caja del día y descuenta del arqueo.</td></tr>
+          <tr><td><strong>A cuenta</strong></td><td>Gasto que solo se registra y no descuenta del arqueo.</td></tr>
+          <tr><td><strong>Neto</strong></td><td>Ventas del día menos gastos que afectan caja.</td></tr>
+          <tr><td><strong>CSV</strong></td><td>Archivo de texto con datos separados por comas, se abre en Excel o Sheets.</td></tr>
+          <tr><td><strong>Planilla</strong></td><td>Google Sheets donde vive la base de datos.</td></tr>
+          <tr><td><strong>Implementación</strong></td><td>Versión publicada del backend de Apps Script.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="ayuda" class="page-break">
+      <h2>15. Ayuda rápida</h2>
+      <p class="lead">Recortá o imprimí esta página y dejala cerca del mostrador.</p>
+      <table>
+        <thead><tr><th style="width:44mm;">Para…</th><th>Pasos</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Vender</strong></td><td>Pedidos → + Agregar → cliente y pago → Confirmar pedido y generar ticket.</td></tr>
+          <tr><td><strong>Anular una venta</strong></td><td>Tickets → Ver → Anular ticket.</td></tr>
+          <tr><td><strong>Guardar el ticket en PDF</strong></td><td>Tickets → Ver → Descargar PDF → Guardar como PDF.</td></tr>
+          <tr><td><strong>Ajustar stock</strong></td><td>Stock → − / + en la fila del producto.</td></tr>
+          <tr><td><strong>Crear producto</strong></td><td>Stock → + Nuevo producto → completar → Guardar producto.</td></tr>
+          <tr><td><strong>Cargar gasto</strong></td><td>Gastos → + Nuevo gasto → completar → Guardar gasto.</td></tr>
+          <tr><td><strong>Cerrar caja</strong></td><td>Caja → contar efectivo y MP → completar → Guardar cierre del día.</td></tr>
+          <tr><td><strong>Cambiar contraseña</strong></td><td>Clave → actual + nueva + repetir → Guardar.</td></tr>
+        </tbody>
+      </table>
+      <div class="note tip">
+        <span class="label">Ante la duda</span>
+        <p>No borres datos. Anulá el ticket o el gasto, o consultá con el responsable. Anular deja rastro y se puede revisar después.</p>
+      </div>
+      <p class="signature">Buffet Club Alsina — Manual de uso · Diciembre 2026 · Documento interno.</p>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+  </script>
+</body>
+</html>
