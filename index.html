@@ -413,9 +413,12 @@
         <button class="btn btn-sm" data-close="ticketDetailModal">✕</button>
       </div>
       <div id="tdContent"></div>
-      <div style="display:flex; justify-content:space-between; gap:10px; margin-top:18px;">
+      <div style="display:flex; justify-content:space-between; gap:10px; margin-top:18px; flex-wrap:wrap;">
         <button class="btn btn-danger" id="voidTicketBtn" style="display:none;">Anular ticket</button>
-        <button class="btn btn-primary" data-close="ticketDetailModal" style="margin-left:auto;">Cerrar</button>
+        <div style="display:flex; gap:10px; margin-left:auto;">
+          <button class="btn" id="printTicketBtn">Descargar PDF</button>
+          <button class="btn btn-primary" data-close="ticketDetailModal">Cerrar</button>
+        </div>
       </div>
     </div>
   </div>

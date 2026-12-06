@@ -29,6 +29,10 @@ En **Resumen** ves la semana (lunes a domingo): ticket promedio, ventas, margen,
 
 En **Tickets → Ver → Anular ticket**. Esto devuelve el stock y lo saca de las métricas/caja.
 
+## Guardar ticket en PDF
+
+En **Tickets → Ver → Descargar PDF**. Se abre el comprobante y podés guardarlo como PDF (o imprimirlo) desde el navegador. El PDF no muestra costos ni margen.
+
 ## Cierre de caja
 
 1. Ir a **Caja**.

@@ -516,7 +516,62 @@
     const voidBtn = $('voidTicketBtn');
     voidBtn.style.display = t.estado === 'Anulado' ? 'none' : 'inline-flex';
     voidBtn.onclick = () => voidTicket(t.ticket);
+    $('printTicketBtn').onclick = () => printTicket(t.ticket);
     openModal('ticketDetailModal');
+  }
+
+  function printTicket(ticketId) {
+    const t = state.sales.find((s) => s.ticket === ticketId);
+    if (!t) return;
+    const items = state.details.filter((d) => d.ticket === ticketId);
+    const business = (window.APP_CONFIG && window.APP_CONFIG.businessName) || 'Buffet Club Alsina';
+    const win = window.open('', '_blank', 'width=480,height=720');
+    if (!win) { toast('Permití las ventanas emergentes para descargar el PDF.', 'error'); return; }
+    const rows = items.map((i) => `
+      <tr>
+        <td style="padding:6px 0;">${C.escapeHtml(i.producto)}</td>
+        <td style="padding:6px 0; text-align:center;">${i.cantidad}</td>
+        <td style="padding:6px 0; text-align:right;">${C.formatMoney(i.precio_unitario)}</td>
+        <td style="padding:6px 0; text-align:right; font-weight:600;">${C.formatMoney(Number(i.precio_unitario) * Number(i.cantidad))}</td>
+      </tr>`).join('');
+    const status = t.estado === 'Anulado' ? `<div style="margin-top:12px; padding:8px 10px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; border-radius:8px; font-weight:700; text-align:center;">TICKET ANULADO</div>` : '';
+    win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${C.escapeHtml(t.ticket)} - ${C.escapeHtml(business)}</title>
+      <style>
+        body{font-family:Inter,Arial,sans-serif;color:#141416;margin:0;padding:24px;}
+        .ticket{max-width:420px;margin:0 auto;}
+        h1{font-size:20px;margin:0;} .muted{color:#6b7280;font-size:12px;}
+        .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:2px solid #141416;}
+        .meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-bottom:14px;font-size:13px;}
+        table{width:100%;border-collapse:collapse;font-size:13px;}
+        th{text-align:left;font-size:11px;color:#6b7280;border-bottom:1px solid #eaecf0;padding:6px 0;}
+        .totals{margin-top:14px;border-top:2px solid #141416;padding-top:10px;}
+        .total-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;}
+        .grand{font-size:18px;font-weight:700;padding-top:8px;}
+        .foot{margin-top:18px;font-size:11px;color:#6b7280;text-align:center;}
+        @media print{body{padding:0;} .no-print{display:none;}}
+      </style></head><body>
+      <div class="ticket">
+        <div class="head">
+          <div><h1>${C.escapeHtml(business)}</h1><div class="muted">Comprobante de venta</div></div>
+          <div style="text-align:right;"><div style="font-size:18px;font-weight:700;">${C.escapeHtml(t.ticket)}</div><div class="muted">${C.escapeHtml(t.fecha)} ${C.escapeHtml(t.hora || '')}</div></div>
+        </div>
+        <div class="meta">
+          <div><span class="muted">Cliente</span><br><strong>${C.escapeHtml(t.cliente || 'Consumidor Final')}</strong></div>
+          <div><span class="muted">Pago</span><br><strong>${C.escapeHtml(t.pago || '')}</strong></div>
+        </div>
+        <table>
+          <thead><tr><th>Producto</th><th style="text-align:center;">Cant.</th><th style="text-align:right;">Precio</th><th style="text-align:right;">Subtotal</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="4" class="muted">Sin detalle</td></tr>'}</tbody>
+        </table>
+        <div class="totals">
+          <div class="total-row grand"><span>Total</span><span>${C.formatMoney(t.total)}</span></div>
+        </div>
+        ${status}
+        <div class="foot">Documento interno de control — ${C.escapeHtml(business)}</div>
+      </div>
+      <script>window.onload=function(){window.print();};<\/script>
+      </body></html>`);
+    win.document.close();
   }
 
   async function voidTicket(ticket) {
